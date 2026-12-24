@@ -1,7 +1,7 @@
 {
-  "version": "2.0.1",
-  "build": 3,
+  "version": "2.1.0",
+  "build": 4,
   "releasedAt": "2026-12-24",
-  "notes": "Fonte de atualizações automática pré-configurada (rfaael3/tvstock) — agora basta tocar em Pesquisar atualizações para verificar e baixar novas versões do TVStock diretamente pelo app.",
-  "apkUrl": "https://github.com/rfaael3/tvstock/releases/latest/download/TVStock-v2.0.1.apk"
+  "notes": "Seção de Status removida completamente (painel, filtros, tabela, cards, mapa de posições, cadastro, ficha da TV e CSV) — agora o app fica ainda mais limpo e direto ao ponto para gerenciar suas próprias TVs.",
+  "apkUrl": "https://github.com/rfaael3/tvstock/releases/latest/download/TVStock-v2.1.0.apk"
 }
