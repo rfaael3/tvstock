@@ -1,0 +1,19 @@
+{
+  "name": "TVStock — Controle de TVs",
+  "short_name": "TVStock",
+  "description": "Gerencie suas TVs por marca, modelo, número de série, O.S., categoria e posição na coluna/fileira.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1017",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

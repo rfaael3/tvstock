@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TVStock" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>TVStock — Controle de TVs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --surface: #ffffff;
+      --surface-muted: #f7f9fc;
+      --surface-hover: #eff3fa;
+      --border: #e2e7f0;
+      --border-strong: #c8d1e0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #3730a3;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --sky-border: #bae6fd;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+      --slate: #475569;
+      --slate-soft: #f1f5f9;
+      --slate-border: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -8px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 48px -12px rgba(15, 23, 42, 0.28);
+      --radius-sm: 9px;
+      --radius: 13px;
+      --radius-lg: 16px;
+      --header-h: 62px;
+      --bottom-nav-h: 68px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1017;
+      --surface: #131a24;
+      --surface-muted: #192230;
+      --surface-hover: #1e293b;
+      --border: #243041;
+      --border-strong: #33435a;
+      --text: #f1f5f9;
+      --text-secondary: #b6c2d3;
+      --text-muted: #8293aa;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.17);
+      --accent-text: #a5b4fc;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.3);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(52, 211, 153, 0.3);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.32);
+      --rose: #f87171;
+      --rose-soft: rgba(239, 68, 68, 0.15);
+      --rose-border: rgba(248, 113, 113, 0.32);
+      --slate: #94a3b8;
+      --slate-soft: rgba(148, 163, 184, 0.14);
+      --slate-border: rgba(148, 163, 184, 0.28);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding-bottom: 36px;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      height: var(--header-h);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title {
+      font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .brand-ver {
+      font-size: 10px; font-weight: 600; font-family: var(--font-mono);
+      padding: 1px 5px; border-radius: 5px;
+      background: var(--accent-soft); color: var(--accent-text);
+    }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface-hover); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px; font-weight: 600;
+      padding: 1px 6px; border-radius: 99px;
+      background: var(--accent-soft); color: var(--accent-text);
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; pointer-events: none; }
+    .btn-sm { height: 33px; padding: 0 11px; font-size: 12px; gap: 5px; }
+    .btn-icon { width: 38px; padding: 0; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--surface-hover); color: var(--text); }
+    .btn-danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+    .btn-danger:hover { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .btn-danger-solid { background: var(--rose); color: #fff; }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+
+    /* Container */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 20px 0;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+    button.kpi-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    button.kpi-card.active-filter {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 5px; }
+    .kpi-value {
+      font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 11.5px; color: var(--text-muted); margin-top: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kpi-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .kpi-icon.indigo { background: var(--accent-soft); color: var(--accent); }
+    .kpi-icon.sky { background: var(--sky-soft); color: var(--sky); }
+    .kpi-icon.amber { background: var(--amber-soft); color: var(--amber); }
+    .kpi-icon.emerald { background: var(--emerald-soft); color: var(--emerald); }
+
+    /* Panel & Toolbar */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .toolbar {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-wrap { position: relative; flex: 1 1 260px; min-width: 180px; }
+    .search-wrap svg.search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+    }
+    .search-input {
+      width: 100%; height: 42px; padding: 0 38px 0 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+    .search-input:focus {
+      outline: none; background: var(--surface);
+      border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 6px;
+      display: none; place-items: center; color: var(--text-muted);
+    }
+    .search-clear.show { display: grid; }
+    .search-clear:hover { background: var(--surface-hover); color: var(--text); }
+
+    .kbd-hint {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 5px; padding: 1px 6px; pointer-events: none;
+    }
+    .search-wrap.has-value .kbd-hint { display: none; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .select-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .select-label {
+      font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.045em;
+    }
+    .select, .input, .textarea {
+      width: 100%; height: 40px; padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13.5px;
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .select:focus, .input:focus, .textarea:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .textarea { height: auto; min-height: 82px; padding: 10px 11px; resize: vertical; line-height: 1.45; }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-btn {
+      width: 34px; height: 34px; border-radius: 6px;
+      display: grid; place-items: center; color: var(--text-muted);
+    }
+    .view-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .mobile-filter-btn { display: none; }
+    .filter-count {
+      display: inline-grid; place-items: center;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 99px; background: var(--accent); color: #fff;
+      font-size: 10.5px; font-weight: 700;
+    }
+
+    .active-chips-bar {
+      display: none; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+      padding: 9px 16px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .active-chips-bar.show { display: flex; }
+    .chips-list { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 8px 4px 10px; border-radius: 99px;
+      background: var(--accent-soft); color: var(--accent-text);
+      font-size: 12px; font-weight: 500;
+    }
+    .filter-chip button {
+      width: 17px; height: 17px; border-radius: 99px;
+      display: grid; place-items: center; color: inherit; font-weight: 700;
+    }
+    .filter-chip button:hover { background: rgba(79,70,229,0.2); }
+
+    .results-meta {
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px; color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Badges */
+    .pos-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px; font-weight: 600;
+      padding: 4px 9px; border-radius: 7px;
+      background: var(--accent-soft); color: var(--accent-text);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      white-space: nowrap;
+    }
+    .pos-badge.empty {
+      background: var(--surface-muted); color: var(--text-muted); border-color: var(--border);
+    }
+    .code-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 500;
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--surface-muted); border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .os-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      padding: 2px 8px; border-radius: 6px;
+      background: var(--sky-soft); border: 1px solid var(--sky-border);
+      color: var(--sky);
+      white-space: nowrap;
+    }
+    .cat-pill {
+      display: inline-flex; align-items: center;
+      font-size: 11.5px; font-weight: 500;
+      padding: 2px 8px; border-radius: 99px;
+      background: var(--surface-muted); border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .brand-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 600; color: var(--text);
+    }
+    .brand-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); flex-shrink: 0; }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 600; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .status-pill .dot { width: 6px; height: 6px; border-radius: 99px; flex-shrink: 0; }
+    .status-bancada { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+    .status-bancada .dot { background: var(--sky); }
+    .status-aguardando { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .status-aguardando .dot { background: var(--amber); }
+    .status-pronta { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .status-pronta .dot { background: var(--emerald); }
+    .status-sem_conserto { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .status-sem_conserto .dot { background: var(--rose); }
+    .status-entregue { background: var(--slate-soft); color: var(--slate); border-color: var(--slate-border); }
+    .status-entregue .dot { background: var(--slate); }
+
+    /* Table View */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    thead th {
+      text-align: left; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.045em;
+      color: var(--text-muted); background: var(--surface-muted);
+      padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    tbody td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      vertical-align: middle; font-size: 13.5px;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    .tv-model-cell { font-weight: 700; font-family: var(--font-mono); font-size: 13.5px; color: var(--text); }
+    .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
+    .icon-action {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: grid; place-items: center; color: var(--text-muted);
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .icon-action:hover { background: var(--surface-hover); color: var(--text); }
+    .icon-action.delete:hover { background: var(--rose-soft); color: var(--rose); }
+
+    /* Cards View */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 12px;
+      padding: 14px;
+    }
+    .tv-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      display: flex; flex-direction: column; gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .tv-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .tv-card:active { background: var(--surface-hover); }
+    .tv-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .tv-card-model { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.25; word-break: break-word; }
+    .tv-card-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .tv-card-notes {
+      font-size: 12.5px; color: var(--text-secondary);
+      background: var(--surface-muted); border-radius: 8px;
+      padding: 7px 10px; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .tv-card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 9px; border-top: 1px dashed var(--border);
+    }
+
+    /* Positions Rack Map View */
+    .cols-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .col-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column;
+    }
+    .col-card-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .col-card-title { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 700; }
+    .col-letter {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--accent); color: #fff;
+      font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .slot-list { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .slot-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      text-align: left; width: 100%;
+      transition: all 0.14s ease;
+    }
+    .slot-item:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .slot-row-badge {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 3px 7px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent-text);
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* History */
+    .history-item {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-badge {
+      width: 32px; height: 32px; border-radius: 9px;
+      display: grid; place-items: center; flex-shrink: 0; font-weight: 700; font-size: 13px;
+    }
+    .history-badge.add { background: var(--emerald-soft); color: var(--emerald); }
+    .history-badge.move { background: var(--accent-soft); color: var(--accent); }
+    .history-badge.del { background: var(--rose-soft); color: var(--rose); }
+    .history-badge.info { background: var(--sky-soft); color: var(--sky); }
+    .history-body { flex: 1; min-width: 0; }
+    .history-title { font-size: 13.5px; font-weight: 600; word-break: break-word; }
+    .history-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; word-break: break-word; }
+
+    /* Empty State */
+    .empty-state {
+      padding: 52px 22px;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 11px;
+    }
+    .empty-icon {
+      width: 60px; height: 60px; border-radius: 18px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; margin-bottom: 2px;
+    }
+    .empty-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; }
+    .empty-sub { font-size: 13.5px; color: var(--text-muted); max-width: 360px; line-height: 1.5; }
+
+    /* Sections */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Modals (solid alpha overlay to avoid stacked backdrop-filter bugs on Android WebView!) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(9, 13, 22, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    #modal-confirm { z-index: 200; background: rgba(9, 13, 22, 0.74); }
+    #modal-categories { z-index: 130; }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: calc(100vh - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: modalIn 0.16s ease;
+    }
+    .modal.modal-sm { max-width: 440px; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+    .modal-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .modal-footer {
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .field-hint { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+    .field-warn {
+      display: none; font-size: 11.5px; font-weight: 500;
+      color: var(--amber); padding: 4px 8px; border-radius: 6px;
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+    }
+    .field-warn.show { display: block; }
+    .inline-row { display: flex; gap: 8px; align-items: center; }
+    .inline-row > :first-child { flex: 1; min-width: 0; }
+
+    .pos-preview-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 9px;
+      background: var(--surface-muted); border: 1px dashed var(--border-strong);
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+
+    /* Status quick selector inside detail modal */
+    .status-grid {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .status-opt {
+      padding: 7px 11px; border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+    .status-opt:hover { border-color: var(--border-strong); }
+    .status-opt.active.st-bancada { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+    .status-opt.active.st-aguardando { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .status-opt.active.st-pronta { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .status-opt.active.st-sem_conserto { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .status-opt.active.st-entregue { background: var(--slate-soft); color: var(--slate); border-color: var(--slate-border); }
+
+    /* Detail view */
+    .detail-hero {
+      padding: 14px; border-radius: 12px;
+      background: var(--surface-muted); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .detail-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .detail-cell {
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .detail-cell-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .detail-cell-val {
+      font-size: 13.5px; font-weight: 600; color: var(--text); word-break: break-word;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .copy-btn {
+      width: 26px; height: 26px; border-radius: 6px;
+      display: grid; place-items: center; color: var(--text-muted); flex-shrink: 0;
+    }
+    .copy-btn:hover { background: var(--surface-hover); color: var(--accent); }
+
+    /* Category list */
+    .cat-list { display: flex; flex-direction: column; gap: 6px; }
+    .cat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-muted);
+    }
+    .cat-item-info { min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .cat-item-name { font-size: 13.5px; font-weight: 600; word-break: break-word; }
+
+    /* Data cards */
+    .data-card {
+      padding: 13px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .data-card-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .data-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .data-card.danger { background: var(--rose-soft); border-color: var(--rose-border); }
+
+    /* Updates UI */
+    .has-update-dot { position: relative; }
+    .has-update-dot::after {
+      content: ''; position: absolute; top: 5px; right: 5px;
+      width: 8px; height: 8px; border-radius: 99px;
+      background: var(--rose); border: 2px solid var(--surface); display: none;
+    }
+    .has-update-dot.show-dot::after { display: block; }
+    .update-status {
+      padding: 12px 14px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--surface-muted);
+      font-size: 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .update-status.ok { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .update-status.available { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent-text); }
+    .update-status.error { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+    .update-notes {
+      font-size: 12.5px; color: var(--text-secondary); white-space: pre-wrap;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 11px; max-height: 140px; overflow-y: auto; line-height: 1.45;
+    }
+    .version-pill {
+      display: inline-flex; align-items: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 2px 7px; border-radius: 99px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary);
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 13px; color: var(--text-secondary); cursor: pointer;
+    }
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 22px; right: 22px; z-index: 300;
+      display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: #0f172a; color: #f8fafc;
+      padding: 11px 14px; border-radius: 11px;
+      font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      animation: toastIn 0.18s ease;
+    }
+    [data-theme="dark"] .toast { background: #f1f5f9; color: #0f172a; }
+    .toast button.toast-undo {
+      color: #818cf8; font-weight: 700; font-size: 12.5px;
+      padding: 3px 7px; border-radius: 6px;
+    }
+    [data-theme="dark"] .toast button.toast-undo { color: #4f46e5; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      display: none;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 45;
+      align-items: center; justify-content: space-around;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--text-muted);
+      padding: 6px 8px; min-width: 60px; min-height: 48px;
+    }
+    .bnav-btn.active { color: var(--accent); }
+    .bnav-fab {
+      width: 50px; height: 50px; border-radius: 15px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.42);
+      transform: translateY(-9px);
+    }
+    .bnav-fab:active { transform: translateY(-9px) scale(0.95); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .nav-tabs { display: none; }
+      body { padding-bottom: calc(var(--bottom-nav-h) + 26px + env(safe-area-inset-bottom, 0px)); }
+      .bottom-nav { display: flex; }
+      .topbar-actions .hide-tablet { display: none; }
+      .toast-container { bottom: calc(var(--bottom-nav-h) + 14px); right: 14px; left: 14px; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner { padding: 0 14px; height: 58px; }
+      .container { padding: 12px 12px 0; }
+      .kpi-grid { gap: 9px; margin-bottom: 12px; }
+      .kpi-card { padding: 11px 12px; }
+      .kpi-value { font-size: 21px; }
+      .kpi-icon { width: 32px; height: 32px; }
+      .topbar-actions .hide-mobile { display: none; }
+      .mobile-filter-btn { display: inline-flex; height: 42px; }
+      .view-toggle { display: none; }
+      .search-input, .select, .input, .textarea { font-size: 16px; }
+      .filters-grid { display: none; grid-template-columns: 1fr 1fr; }
+      .filters-grid.open { display: grid; }
+      .filters-grid .select-wrap:last-child { grid-column: 1 / -1; }
+      .table-wrap { display: none !important; }
+      .cards-grid { display: grid !important; grid-template-columns: 1fr; padding: 11px; gap: 10px; }
+      .cols-grid { grid-template-columns: 1fr; }
+      .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal {
+        max-width: 100%;
+        max-height: 92vh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+      }
+      .modal-footer { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .btn { min-height: 42px; }
+      .btn-sm { min-height: 36px; }
+      .icon-action { width: 40px; height: 40px; }
+    }
+
+    @media print {
+      .topbar, .bottom-nav, .toolbar, .active-chips-bar, .row-actions, .toast-container { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .panel, .kpi-card { border-color: #d1d5db; box-shadow: none; }
+      .table-wrap { display: block !important; overflow: visible; }
+      .cards-grid { display: none !important; }
+      table { min-width: 0; font-size: 11px; }
+      .container { max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="15" rx="2"></rect>
+            <polyline points="17 2 12 7 7 2"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">TVStock <span class="brand-ver" id="header-ver">v2.0</span></span>
+          <span class="brand-sub">Controle de TVs</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegação principal">
+        <button class="nav-tab active" data-tab="tvs">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+          TVs
+          <span class="tab-badge" id="nav-count-tvs">0</span>
+        </button>
+        <button class="nav-tab" data-tab="posicoes">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Posições
+        </button>
+        <button class="nav-tab" data-tab="historico">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Histórico
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary hide-mobile" id="btn-open-categories" title="Gerenciar categorias">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          Categorias
+        </button>
+        <button class="btn btn-secondary hide-mobile has-update-dot" id="btn-open-updates" title="Pesquisar atualizações">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          Atualizar
+        </button>
+        <button class="btn btn-secondary hide-mobile" id="btn-open-data" title="Planilha, backup e opções">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Dados
+        </button>
+        <button class="btn btn-secondary btn-icon hide-tablet" id="btn-print" title="Imprimir / PDF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        </button>
+        <button class="btn btn-secondary btn-icon" id="btn-theme" title="Alternar tema" aria-label="Alternar tema claro ou escuro">
+          <svg id="icon-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="icon-theme-sun" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+        <button class="btn btn-primary hide-mobile" id="btn-new-tv">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Nova TV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPIs -->
+    <section class="kpi-grid" aria-label="Resumo das TVs">
+      <button class="kpi-card" id="kpi-total" type="button" title="Mostrar todas as TVs">
+        <div>
+          <div class="kpi-label">Total de TVs</div>
+          <div class="kpi-value" id="stat-total">0</div>
+          <div class="kpi-sub" id="stat-brands-cols">0 marcas · 0 colunas</div>
+        </div>
+        <div class="kpi-icon indigo">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+        </div>
+      </button>
+
+      <button class="kpi-card" id="kpi-os" type="button" title="Filtrar TVs com número de O.S.">
+        <div>
+          <div class="kpi-label">Com O.S.</div>
+          <div class="kpi-value" id="stat-os">0</div>
+          <div class="kpi-sub" id="stat-bancada">0 na bancada</div>
+        </div>
+        <div class="kpi-icon sky">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        </div>
+      </button>
+
+      <button class="kpi-card" id="kpi-aguardando" type="button" title="Filtrar TVs aguardando peça">
+        <div>
+          <div class="kpi-label">Aguardando peça</div>
+          <div class="kpi-value" id="stat-aguardando">0</div>
+          <div class="kpi-sub" id="stat-sem-conserto">0 sem conserto</div>
+        </div>
+        <div class="kpi-icon amber">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </div>
+      </button>
+
+      <button class="kpi-card" id="kpi-prontas" type="button" title="Filtrar TVs prontas">
+        <div>
+          <div class="kpi-label">Prontas</div>
+          <div class="kpi-value" id="stat-prontas">0</div>
+          <div class="kpi-sub" id="stat-entregues">0 entregues</div>
+        </div>
+        <div class="kpi-icon emerald">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+      </button>
+    </section>
+
+    <!-- TAB 1: TVs -->
+    <section class="tab-section active" id="tab-tvs">
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <div class="search-wrap" id="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="search-input" class="search-input" placeholder="Buscar marca, modelo, série, O.S., coluna ou observação..." autocomplete="off" />
+              <span class="kbd-hint">/</span>
+              <button class="search-clear" id="search-clear" type="button" title="Limpar busca" aria-label="Limpar busca">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+
+            <button class="btn btn-secondary mobile-filter-btn" id="btn-toggle-filters" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+              Filtros
+              <span class="filter-count" id="mobile-filter-count" style="display:none">0</span>
+            </button>
+
+            <div class="view-toggle" role="group" aria-label="Visualização">
+              <button class="view-btn active" id="view-table" type="button" title="Tabela">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+              </button>
+              <button class="view-btn" id="view-cards" type="button" title="Cards">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="filters-grid" id="filters-grid">
+            <div class="select-wrap">
+              <label class="select-label" for="filter-brand">Marca</label>
+              <select id="filter-brand" class="select"><option value="">Todas as marcas</option></select>
+            </div>
+            <div class="select-wrap">
+              <label class="select-label" for="filter-category">Categoria</label>
+              <select id="filter-category" class="select"><option value="">Todas as categorias</option></select>
+            </div>
+            <div class="select-wrap">
+              <label class="select-label" for="filter-col">Coluna</label>
+              <select id="filter-col" class="select"><option value="">Todas as colunas</option></select>
+            </div>
+            <div class="select-wrap">
+              <label class="select-label" for="filter-status">Status</label>
+              <select id="filter-status" class="select">
+                <option value="">Todos os status</option>
+                <option value="bancada">Na bancada</option>
+                <option value="aguardando">Aguardando peça</option>
+                <option value="pronta">Pronta</option>
+                <option value="sem_conserto">Sem conserto</option>
+                <option value="entregue">Entregue</option>
+              </select>
+            </div>
+            <div class="select-wrap">
+              <label class="select-label" for="filter-sort">Ordenar por</label>
+              <select id="filter-sort" class="select">
+                <option value="updated">Mais recentes</option>
+                <option value="position">Posição (Coluna / Fileira)</option>
+                <option value="os">Número da O.S.</option>
+                <option value="brand">Marca (A–Z)</option>
+                <option value="model">Modelo (A–Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="active-chips-bar" id="active-chips-bar">
+          <div class="chips-list" id="active-chips-list"></div>
+          <button class="btn btn-ghost btn-sm" id="btn-clear-filters" type="button">Limpar filtros</button>
+        </div>
+
+        <div class="results-meta">
+          <span id="results-count">0 TVs cadastradas</span>
+          <button class="btn btn-ghost btn-sm" id="btn-cats-shortcut" type="button" style="height:28px;padding:0 8px">Gerenciar categorias</button>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="table-wrap" id="table-container" style="display:none">
+          <table>
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Marca &amp; Modelo</th>
+                <th>Nº de Série</th>
+                <th>Nº da O.S.</th>
+                <th>Categoria</th>
+                <th>Status</th>
+                <th style="text-align:right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Cards -->
+        <div class="cards-grid" id="cards-container" style="display:none"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+          </div>
+          <div class="empty-title" id="empty-title">Nenhuma TV cadastrada</div>
+          <div class="empty-sub" id="empty-sub">Comece cadastrando sua primeira TV com marca, modelo, número de série, O.S. e posição na coluna.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+            <button class="btn btn-secondary" id="empty-clear-btn" type="button" style="display:none">Limpar filtros</button>
+            <button class="btn btn-primary" id="empty-add-btn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Cadastrar primeira TV
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: POSIÇÕES (Mapa de Colunas) -->
+    <section class="tab-section" id="tab-posicoes">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.02em">Mapa de Posições</h2>
+          <p style="margin:3px 0 0;font-size:13px;color:var(--text-muted)">TVs organizadas por coluna e fileira. Toque em qualquer TV para abrir ou mover.</p>
+        </div>
+        <div class="search-wrap" style="max-width:300px;flex:1 1 200px">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="pos-search" class="search-input" placeholder="Filtrar coluna, modelo ou O.S..." />
+        </div>
+      </div>
+      <div class="cols-grid" id="cols-grid"></div>
+      <div class="empty-state panel" id="pos-empty" style="display:none">
+        <div class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        </div>
+        <div class="empty-title">Nenhuma posição ocupada</div>
+        <div class="empty-sub">Ao cadastrar TVs com Coluna e Fileira, elas aparecerão organizadas aqui como um mapa.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTÓRICO -->
+    <section class="tab-section" id="tab-historico">
+      <div class="panel">
+        <div class="toolbar">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0;font-size:16.5px;font-weight:700">Histórico de Atividades</h2>
+              <p style="margin:2px 0 0;font-size:12.5px;color:var(--text-muted)">Cadastros, mudanças de coluna/fileira, status e exclusões.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <select id="history-filter" class="select" style="width:auto;min-width:150px">
+                <option value="">Todas as ações</option>
+                <option value="add">Cadastros</option>
+                <option value="move">Posição / Edições</option>
+                <option value="del">Exclusões</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btn-clear-history" type="button">Limpar histórico</button>
+            </div>
+          </div>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navegação mobile">
+    <button class="bnav-btn active" data-tab="tvs" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+      TVs
+    </button>
+    <button class="bnav-btn" data-tab="posicoes" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      Posições
+    </button>
+    <button class="bnav-fab" id="bnav-add" type="button" aria-label="Cadastrar nova TV">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+    <button class="bnav-btn" data-tab="historico" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      Histórico
+    </button>
+    <button class="bnav-btn has-update-dot" id="bnav-data" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      App
+    </button>
+  </nav>
+
+  <!-- MODAL: Add / Edit TV -->
+  <div class="modal-backdrop" id="modal-tv" role="dialog" aria-modal="true" aria-labelledby="modal-tv-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-tv-title">Nova TV</div>
+          <div class="modal-sub">Preencha os dados de identificação e a posição na coluna.</div>
+        </div>
+        <button class="icon-action" data-close="modal-tv" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="form-tv" class="modal-body" novalidate>
+        <input type="hidden" id="tv-id" />
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="tv-brand">Marca *</label>
+            <input type="text" id="tv-brand" class="input" list="brands-datalist" placeholder="Ex: Samsung, LG, TCL..." required autocomplete="off" />
+            <datalist id="brands-datalist"></datalist>
+          </div>
+          <div class="field">
+            <label for="tv-model">Modelo *</label>
+            <input type="text" id="tv-model" class="input mono" placeholder="Ex: UN43TU7000G" required autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="tv-serial">Número de série</label>
+            <input type="text" id="tv-serial" class="input mono" placeholder="Ex: 0G5H3N9T801234" autocomplete="off" />
+            <span class="field-warn" id="warn-serial"></span>
+          </div>
+          <div class="field">
+            <label for="tv-os">Número da O.S.</label>
+            <input type="text" id="tv-os" class="input mono" placeholder="Ex: 1042" autocomplete="off" />
+            <span class="field-warn" id="warn-os"></span>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="tv-col">Coluna</label>
+            <input type="text" id="tv-col" class="input mono" list="cols-datalist" placeholder="Ex: A, B, C..." autocomplete="off" />
+            <datalist id="cols-datalist"></datalist>
+          </div>
+          <div class="field">
+            <label for="tv-row">Fileira</label>
+            <input type="text" id="tv-row" class="input mono" inputmode="numeric" placeholder="Ex: 1, 2, 3..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="pos-preview-box">
+          <span>Posição salva:</span>
+          <span class="pos-badge" id="tv-pos-preview">Sem posição</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="tv-category">Categoria *</label>
+            <div class="inline-row">
+              <select id="tv-category" class="select" required></select>
+              <button type="button" class="btn btn-secondary" id="btn-quick-new-cat" title="Criar nova categoria" style="height:40px;padding:0 11px">+ Nova</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tv-status">Status</label>
+            <select id="tv-status" class="select">
+              <option value="bancada">Na bancada</option>
+              <option value="aguardando">Aguardando peça</option>
+              <option value="pronta">Pronta</option>
+              <option value="sem_conserto">Sem conserto</option>
+              <option value="entregue">Entregue</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tv-notes">Observações / Defeito</label>
+          <textarea id="tv-notes" class="textarea" placeholder="Ex: Tela piscando, falta controle, cliente aguardando aprovação..."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-tv">Cancelar</button>
+        <button type="submit" form="form-tv" class="btn btn-primary" id="btn-save-tv">Salvar TV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TV Details -->
+  <div class="modal-backdrop" id="modal-detail" role="dialog" aria-modal="true" aria-labelledby="detail-model">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="brand-tag" style="margin-bottom:2px"><span class="brand-dot"></span><span id="detail-brand"></span></div>
+          <div class="modal-title mono" id="detail-model"></div>
+        </div>
+        <button class="icon-action" data-close="modal-detail" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-hero">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span class="pos-badge" id="detail-pos" style="font-size:13.5px;padding:6px 11px"></span>
+            <span class="cat-pill" id="detail-cat"></span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted)" id="detail-dates"></div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-cell">
+            <span class="detail-cell-label">Número de série</span>
+            <div class="detail-cell-val mono">
+              <span id="detail-serial">—</span>
+              <button class="copy-btn" type="button" id="copy-serial" title="Copiar série" aria-label="Copiar número de série">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="detail-cell">
+            <span class="detail-cell-label">Número da O.S.</span>
+            <div class="detail-cell-val mono">
+              <span id="detail-os">—</span>
+              <button class="copy-btn" type="button" id="copy-os" title="Copiar O.S." aria-label="Copiar número da O.S.">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Troca rápida de status</label>
+          <div class="status-grid" id="detail-status-grid"></div>
+        </div>
+
+        <div class="field" id="detail-notes-wrap" style="display:none">
+          <label>Observações</label>
+          <div id="detail-notes" style="font-size:13.5px;color:var(--text-secondary);background:var(--surface-muted);border:1px solid var(--border);border-radius:10px;padding:10px 12px;white-space:pre-wrap"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between">
+        <button type="button" class="btn btn-danger btn-sm" id="detail-delete">Excluir</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-secondary btn-sm" id="detail-dup">Duplicar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="detail-edit">Editar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Categories Manager -->
+  <div class="modal-backdrop" id="modal-categories" role="dialog" aria-modal="true" aria-labelledby="modal-cats-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-cats-title">Categorias</div>
+          <div class="modal-sub">Crie, renomeie ou exclua categorias conforme sua necessidade.</div>
+        </div>
+        <button class="icon-action" data-close="modal-categories" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-cat" class="inline-row">
+          <input type="text" id="new-cat-name" class="input" placeholder="Nova categoria (ex: Aguardando Orçamento)" maxlength="40" autocomplete="off" />
+          <button type="submit" class="btn btn-primary" style="height:40px">Criar</button>
+        </form>
+        <div class="cat-list" id="cat-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-categories">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: App / Data / Backup -->
+  <div class="modal-backdrop" id="modal-data" role="dialog" aria-modal="true" aria-labelledby="modal-data-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-data-title">Opções &amp; Dados</div>
+          <div class="modal-sub">Salvo automaticamente neste aparelho.</div>
+        </div>
+        <button class="icon-action" data-close="modal-data" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="data-card">
+          <div>
+            <div class="data-card-title">Categorias</div>
+            <div class="data-card-sub">Crie ou organize suas categorias de TVs.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-cats-from-data" type="button">Gerenciar</button>
+        </div>
+
+        <div class="data-card">
+          <div>
+            <div class="data-card-title">Atualizações <span class="version-pill" id="data-version-pill">v2.0.1</span></div>
+            <div class="data-card-sub">Pesquise se há nova versão disponível.</div>
+          </div>
+          <button class="btn btn-primary btn-sm has-update-dot" id="btn-updates-from-data" type="button">Verificar</button>
+        </div>
+
+        <div class="data-card">
+          <div>
+            <div class="data-card-title">Planilha Excel / Sheets (.CSV)</div>
+            <div class="data-card-sub">Exporte suas TVs ou importe uma planilha pronta.</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-secondary btn-sm" id="btn-export-csv" type="button">Exportar</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer">
+              Importar
+              <input type="file" id="input-import-csv" accept=".csv,text/csv" style="display:none" />
+            </label>
+          </div>
+        </div>
+
+        <div class="data-card">
+          <div>
+            <div class="data-card-title">Backup Completo (.JSON)</div>
+            <div class="data-card-sub">Salva TVs, categorias e histórico.</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-secondary btn-sm" id="btn-export-json" type="button">Salvar</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer">
+              Restaurar
+              <input type="file" id="input-import-json" accept=".json,application/json" style="display:none" />
+            </label>
+          </div>
+        </div>
+
+        <div class="data-card danger">
+          <div>
+            <div class="data-card-title" style="color:var(--rose)">Zerar todos os dados</div>
+            <div class="data-card-sub">Apaga todas as TVs, histórico e filtros imediatamente.</div>
+          </div>
+          <button class="btn btn-danger-solid btn-sm" id="btn-clear-all" type="button">Zerar tudo</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-data">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Updates -->
+  <div class="modal-backdrop" id="modal-updates" role="dialog" aria-modal="true" aria-labelledby="modal-updates-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-updates-title">Atualizações do TVStock</div>
+          <div class="modal-sub">Versão instalada: <span class="mono" id="app-version-label">v2.0.1 (Build 3)</span></div>
+        </div>
+        <button class="icon-action" data-close="modal-updates" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="update-source-input">
+            Fonte de atualização
+            <span class="field-hint">GitHub ou URL version.json</span>
+          </label>
+          <input type="text" id="update-source-input" class="input mono" placeholder="seuusuario/tvstock ou https://.../version.json" autocomplete="off" />
+        </div>
+
+        <label class="toggle-row">
+          <span>Verificar automaticamente ao abrir o app</span>
+          <input type="checkbox" id="update-auto-check" style="width:20px;height:20px;accent-color:var(--accent)" />
+        </label>
+
+        <div class="update-status" id="update-status-box">
+          <strong id="update-status-title">Pronto para verificar</strong>
+          <span id="update-status-desc" style="color:var(--text-secondary)">Toque em "Pesquisar atualizações" para consultar se há uma nova versão.</span>
+          <div class="update-notes" id="update-notes" style="display:none"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="btn-check-updates" style="flex:1">
+            <svg id="icon-check-updates" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Pesquisar atualizações
+          </button>
+          <a class="btn btn-emerald" id="btn-download-update" href="#" target="_blank" rel="noopener" style="display:none;flex:1">
+            Baixar atualização
+          </a>
+        </div>
+
+        <div class="data-card" style="padding:10px 12px">
+          <span style="font-size:12px;color:var(--text-secondary)">Recomendado antes de atualizar:</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-backup-before-update">Backup JSON</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-updates">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Rename Category / Input Prompt (no native browser prompt!) -->
+  <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" id="confirm-title">Confirmar ação</div>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin:0;font-size:13.5px;color:var(--text-secondary);line-height:1.5"></p>
+        <input type="text" id="confirm-input" class="input" style="display:none" maxlength="40" autocomplete="off" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancelar</button>
+        <button type="button" class="btn btn-danger-solid" id="confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const APP_VERSION = '2.0.1';
+      const APP_BUILD = 3;
+
+      const STORAGE_TVS = 'tvstock_tvs_v2';
+      const STORAGE_CATS = 'tvstock_categories_v2';
+      const STORAGE_HISTORY = 'tvstock_history_v2';
+      const STORAGE_THEME = 'tvstock_theme_v1';
+      const STORAGE_VIEW = 'tvstock_view_v2';
+      const STORAGE_UPDATE_SOURCE = 'tvstock_update_source_v1';
+      const STORAGE_UPDATE_AUTO = 'tvstock_update_auto_v1';
+      const DEFAULT_UPDATE_SOURCE = 'rfaael3/tvstock';
+
+      const DEFAULT_CATEGORIES = [
+        'Smart TV',
+        'LED',
+        'OLED / QLED',
+        'LCD',
+        'Plasma',
+        'Para Retirada de Peças',
+        'Outros'
+      ];
+
+      const COMMON_BRANDS = [
+        'Samsung', 'LG', 'TCL', 'Philips', 'Sony', 'Philco', 'AOC',
+        'Panasonic', 'Semp', 'Toshiba', 'Hisense', 'Britânia', 'Multilaser', 'Aiwa', 'HQ'
+      ];
+
+      const STATUS_MAP = {
+        bancada: 'Na bancada',
+        aguardando: 'Aguardando peça',
+        pronta: 'Pronta',
+        sem_conserto: 'Sem conserto',
+        entregue: 'Entregue'
+      };
+      const STATUS_ORDER = ['bancada', 'aguardando', 'pronta', 'sem_conserto', 'entregue'];
+
+      // State
+      let tvs = [];
+      let categories = [];
+      let history = [];
+      let currentTab = 'tvs';
+      let viewMode = 'table';
+      let activeDetailId = null;
+      let filters = { search: '', brand: '', category: '', col: '', status: '', hasOs: false, sort: 'updated' };
+      let storageFailed = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      // Safe helpers (zero structuredClone for full older Android WebView compatibility)
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const uid = () => 'tv-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      const norm = (s) => (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      const esc = (s) => (s ?? '').toString()
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const fmtDate = (ts) => {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) + ' ' +
+               d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      };
+
+      function cleanCol(raw) {
+        return (raw || '').toString().replace(/^\s*(coluna|col\.?)\s*/i, '').trim().toUpperCase();
+      }
+      function cleanRow(raw) {
+        return (raw || '').toString()
+          .replace(/^\s*(fileira|fil\.?|linha|lin\.?)\s*/i, '')
+          .replace(/[ªº°]/g, '')
+          .replace(/\s*(fileira|linha)\s*$/i, '')
+          .trim();
+      }
+      function formatPos(col, row) {
+        const c = cleanCol(col);
+        const r = cleanRow(row);
+        const rowLabel = r ? (/^\d+$/.test(r) ? `${r}ª fileira` : `Fileira ${r}`) : '';
+        if (c && r) return `Coluna ${c} · ${rowLabel}`;
+        if (c) return `Coluna ${c}`;
+        if (r) return rowLabel;
+        return 'Sem posição';
+      }
+      function formatPosCompact(col, row) {
+        const c = cleanCol(col);
+        const r = cleanRow(row);
+        if (c && r) return `Col. ${c} · F${r}`;
+        if (c) return `Col. ${c}`;
+        if (r) return `F${r}`;
+        return '—';
+      }
+      function naturalCompare(a, b) {
+        return (a || '').toString().localeCompare((b || '').toString(), 'pt-BR', { numeric: true, sensitivity: 'base' });
+      }
+      function statusLabel(s) { return STATUS_MAP[s] || STATUS_MAP.bancada; }
+
+      // Safe localStorage wrapper
+      function lsGet(key) {
+        try { return localStorage.getItem(key); } catch { storageFailed = true; return null; }
+      }
+      function lsSet(key, val) {
+        try { localStorage.setItem(key, val); return true; }
+        catch {
+          storageFailed = true;
+          toast('Não foi possível salvar no armazenamento do aparelho.');
+          return false;
+        }
+      }
+      function lsDel(key) {
+        try { localStorage.removeItem(key); } catch {}
+      }
+
+      // Persistence & clean v1 -> v2 migration (removes old sample TVs & remotes completely!)
+      function loadData() {
+        // Purge old v1 demo data keys so nothing lingers when updating from v1.0.0
+        lsDel('tvstock_items_v1');
+        lsDel('tvstock_history_v1');
+
+        const savedView = lsGet(STORAGE_VIEW);
+        viewMode = (savedView === 'cards' || savedView === 'table') ? savedView : 'table';
+
+        try {
+          const rawTvs = lsGet(STORAGE_TVS);
+          tvs = rawTvs ? JSON.parse(rawTvs) : [];
+          if (!Array.isArray(tvs)) tvs = [];
+        } catch { tvs = []; }
+
+        try {
+          const rawCats = lsGet(STORAGE_CATS);
+          if (rawCats) {
+            const parsed = JSON.parse(rawCats);
+            categories = Array.isArray(parsed) && parsed.length ? parsed : clone(DEFAULT_CATEGORIES);
+          } else {
+            categories = clone(DEFAULT_CATEGORIES);
+          }
+        } catch { categories = clone(DEFAULT_CATEGORIES); }
+
+        // Ensure every category used by existing TVs exists in categories list
+        tvs.forEach(t => {
+          if (t.category && !categories.some(c => norm(c) === norm(t.category))) {
+            categories.push(t.category);
+          }
+        });
+
+        try {
+          const rawH = lsGet(STORAGE_HISTORY);
+          history = rawH ? JSON.parse(rawH) : [];
+          if (!Array.isArray(history)) history = [];
+        } catch { history = []; }
+      }
+
+      function saveData() {
+        lsSet(STORAGE_TVS, JSON.stringify(tvs));
+        lsSet(STORAGE_CATS, JSON.stringify(categories));
+        lsSet(STORAGE_HISTORY, JSON.stringify(history.slice(0, 200)));
+      }
+
+      function logHistory(type, title, detail) {
+        history.unshift({ id: uid(), type, title, detail, ts: Date.now() });
+        if (history.length > 200) history = history.slice(0, 200);
+      }
+
+      // Theme
+      function initTheme() {
+        const saved = lsGet(STORAGE_THEME);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+      }
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        lsSet(STORAGE_THEME, theme);
+        $('icon-theme-moon').style.display = theme === 'dark' ? 'none' : 'block';
+        $('icon-theme-sun').style.display = theme === 'dark' ? 'block' : 'none';
+      }
+
+      // Toast
+      function toast(message, undoFn) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        const span = document.createElement('span');
+        span.textContent = message;
+        el.appendChild(span);
+        if (undoFn) {
+          const btn = document.createElement('button');
+          btn.className = 'toast-undo';
+          btn.type = 'button';
+          btn.textContent = 'Desfazer';
+          btn.onclick = () => { undoFn(); el.remove(); };
+          el.appendChild(btn);
+        }
+        $('toast-container').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'all .2s';
+          setTimeout(() => el.remove(), 220);
+        }, undoFn ? 5000 : 2800);
+      }
+
+      // Modals
+      function openModal(id) {
+        $(id).classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeModal(id) {
+        $(id).classList.remove('open');
+        if (!document.querySelector('.modal-backdrop.open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      // Native Android Back Button handler (called from MainActivity.java)
+      window.__tvstockHandleBack = () => {
+        const openModals = [...document.querySelectorAll('.modal-backdrop.open')];
+        if (openModals.length > 0) {
+          const top = openModals.sort((a, b) =>
+            (parseInt(getComputedStyle(b).zIndex, 10) || 0) - (parseInt(getComputedStyle(a).zIndex, 10) || 0)
+          )[0];
+          if (top.id === 'modal-confirm') {
+            $('confirm-cancel').click();
+          } else {
+            closeModal(top.id);
+          }
+          return true;
+        }
+        if (currentTab !== 'tvs') {
+          switchTab('tvs');
+          return true;
+        }
+        return false;
+      };
+
+      // Confirm / Prompt Dialog (never native alert/confirm/prompt!)
+      function confirmDialog(title, message, okLabel = 'Confirmar', danger = true) {
+        return new Promise((resolve) => {
+          $('confirm-title').textContent = title;
+          $('confirm-message').textContent = message;
+          $('confirm-input').style.display = 'none';
+          const okBtn = $('confirm-ok');
+          okBtn.textContent = okLabel;
+          okBtn.className = 'btn ' + (danger ? 'btn-danger-solid' : 'btn-primary');
+          openModal('modal-confirm');
+          const done = (val) => {
+            closeModal('modal-confirm');
+            okBtn.onclick = null;
+            $('confirm-cancel').onclick = null;
+            resolve(val);
+          };
+          okBtn.onclick = () => done(true);
+          $('confirm-cancel').onclick = () => done(false);
+        });
+      }
+      function promptDialog(title, message, initialValue = '', okLabel = 'Salvar') {
+        return new Promise((resolve) => {
+          $('confirm-title').textContent = title;
+          $('confirm-message').textContent = message;
+          const inp = $('confirm-input');
+          inp.style.display = 'block';
+          inp.value = initialValue;
+          const okBtn = $('confirm-ok');
+          okBtn.textContent = okLabel;
+          okBtn.className = 'btn btn-primary';
+          openModal('modal-confirm');
+          setTimeout(() => { inp.focus(); inp.select(); }, 60);
+          const done = (val) => {
+            closeModal('modal-confirm');
+            okBtn.onclick = null;
+            $('confirm-cancel').onclick = null;
+            inp.onkeydown = null;
+            resolve(val);
+          };
+          okBtn.onclick = () => done(inp.value.trim());
+          $('confirm-cancel').onclick = () => done(null);
+          inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); done(inp.value.trim()); } };
+        });
+      }
+
+      // Options & Filters
+      function populateOptions() {
+        const brands = new Set();
+        const cols = new Set();
+        tvs.forEach(t => {
+          if (t.brand) brands.add(t.brand);
+          if (t.col) cols.add(cleanCol(t.col));
+        });
+        const sortedBrands = [...brands].sort(naturalCompare);
+        const sortedCols = [...cols].sort(naturalCompare);
+        const sortedCats = [...categories].sort(naturalCompare);
+
+        const fill = (sel, ph, list, cur, labelFn = (x) => x) => {
+          sel.innerHTML = `<option value="">${ph}</option>` +
+            list.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(labelFn(v))}</option>`).join('');
+        };
+
+        if (filters.brand && !brands.has(filters.brand)) filters.brand = '';
+        if (filters.col && !cols.has(filters.col)) filters.col = '';
+        if (filters.category && !categories.includes(filters.category)) filters.category = '';
+
+        fill($('filter-brand'), 'Todas as marcas', sortedBrands, filters.brand);
+        fill($('filter-category'), 'Todas as categorias', sortedCats, filters.category);
+        fill($('filter-col'), 'Todas as colunas', sortedCols, filters.col, (c) => `Coluna ${c}`);
+
+        // Form datalists
+        const dlBrands = [...new Set([...COMMON_BRANDS, ...sortedBrands])].sort(naturalCompare);
+        $('brands-datalist').innerHTML = dlBrands.map(b => `<option value="${esc(b)}"></option>`).join('');
+        const dlCols = [...new Set(['A', 'B', 'C', 'D', 'E', ...sortedCols])].sort(naturalCompare);
+        $('cols-datalist').innerHTML = dlCols.map(c => `<option value="${esc(c)}"></option>`).join('');
+
+        // Form category select
+        const prevCat = $('tv-category').value;
+        $('tv-category').innerHTML = sortedCats.map(c =>
+          `<option value="${esc(c)}"${c === prevCat ? ' selected' : ''}>${esc(c)}</option>`
+        ).join('');
+      }
+
+      function getFilteredTVs() {
+        const q = norm(filters.search);
+        const list = tvs.filter(t => {
+          if (filters.brand && t.brand !== filters.brand) return false;
+          if (filters.category && t.category !== filters.category) return false;
+          if (filters.col && cleanCol(t.col) !== filters.col) return false;
+          if (filters.status && (t.status || 'bancada') !== filters.status) return false;
+          if (filters.hasOs && !t.osNumber) return false;
+
+          if (q) {
+            const hay = norm([
+              t.brand, t.model, t.serial, t.osNumber,
+              t.category, t.col, t.row, formatPos(t.col, t.row),
+              statusLabel(t.status), t.notes
+            ].join(' '));
+            const terms = q.split(/\s+/).filter(Boolean);
+            if (!terms.every(term => hay.includes(term))) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          switch (filters.sort) {
+            case 'position': {
+              const ca = cleanCol(a.col) || 'ZZZ';
+              const cb = cleanCol(b.col) || 'ZZZ';
+              const d = naturalCompare(ca, cb);
+              if (d !== 0) return d;
+              const ra = cleanRow(a.row) || '9999';
+              const rb = cleanRow(b.row) || '9999';
+              return naturalCompare(ra, rb) || naturalCompare(a.brand, b.brand);
+            }
+            case 'os':
+              return naturalCompare(a.osNumber || 'ZZZ', b.osNumber || 'ZZZ');
+            case 'brand':
+              return naturalCompare(a.brand, b.brand) || naturalCompare(a.model, b.model);
+            case 'model':
+              return naturalCompare(a.model, b.model);
+            default:
+              return (b.updatedAt || 0) - (a.updatedAt || 0);
+          }
+        });
+        return list;
+      }
+
+      // Render KPIs
+      function renderStats() {
+        const total = tvs.length;
+        const brands = new Set();
+        const cols = new Set();
+        let withOs = 0, bancada = 0, aguardando = 0, semConserto = 0, prontas = 0, entregues = 0;
+
+        tvs.forEach(t => {
+          if (t.brand) brands.add(t.brand);
+          if (t.col) cols.add(cleanCol(t.col));
+          if (t.osNumber) withOs++;
+          const s = t.status || 'bancada';
+          if (s === 'bancada') bancada++;
+          else if (s === 'aguardando') aguardando++;
+          else if (s === 'sem_conserto') semConserto++;
+          else if (s === 'pronta') prontas++;
+          else if (s === 'entregue') entregues++;
+        });
+
+        $('nav-count-tvs').textContent = total;
+        $('stat-total').textContent = total;
+        $('stat-brands-cols').textContent = `${brands.size} ${brands.size === 1 ? 'marca' : 'marcas'} · ${cols.size} ${cols.size === 1 ? 'coluna' : 'colunas'}`;
+        $('stat-os').textContent = withOs;
+        $('stat-bancada').textContent = `${bancada} na bancada`;
+        $('stat-aguardando').textContent = aguardando;
+        $('stat-sem-conserto').textContent = `${semConserto} sem conserto`;
+        $('stat-prontas').textContent = prontas;
+        $('stat-entregues').textContent = `${entregues} ${entregues === 1 ? 'entregue' : 'entregues'}`;
+
+        $('kpi-os').classList.toggle('active-filter', filters.hasOs);
+        $('kpi-aguardando').classList.toggle('active-filter', filters.status === 'aguardando');
+        $('kpi-prontas').classList.toggle('active-filter', filters.status === 'pronta');
+      }
+
+      function renderActiveChips() {
+        const chips = [];
+        if (filters.search) chips.push({ key: 'search', label: `Busca: "${filters.search}"` });
+        if (filters.brand) chips.push({ key: 'brand', label: `Marca: ${filters.brand}` });
+        if (filters.category) chips.push({ key: 'category', label: `Categoria: ${filters.category}` });
+        if (filters.col) chips.push({ key: 'col', label: `Coluna ${filters.col}` });
+        if (filters.status) chips.push({ key: 'status', label: `Status: ${statusLabel(filters.status)}` });
+        if (filters.hasOs) chips.push({ key: 'hasOs', label: 'Apenas com O.S.' });
+
+        $('active-chips-bar').classList.toggle('show', chips.length > 0);
+        $('active-chips-list').innerHTML = chips.map(c =>
+          `<span class="filter-chip">${esc(c.label)}<button type="button" data-clear-chip="${c.key}" aria-label="Remover filtro">×</button></span>`
+        ).join('');
+
+        const advCount = [filters.brand, filters.category, filters.col, filters.status, filters.hasOs ? '1' : ''].filter(Boolean).length;
+        const badge = $('mobile-filter-count');
+        badge.textContent = advCount;
+        badge.style.display = advCount > 0 ? 'inline-grid' : 'none';
+      }
+
+      // Render TVs
+      function renderTVs() {
+        populateOptions();
+        renderStats();
+        renderActiveChips();
+
+        const list = getFilteredTVs();
+        $('results-count').textContent = tvs.length === 0
+          ? '0 TVs cadastradas'
+          : `Mostrando ${list.length} de ${tvs.length} ${tvs.length === 1 ? 'TV' : 'TVs'}`;
+
+        const has = list.length > 0;
+        $('empty-state').style.display = has ? 'none' : 'flex';
+        if (!has) {
+          $('table-container').style.display = 'none';
+          $('cards-container').style.display = 'none';
+          $('table-body').innerHTML = '';
+          $('cards-container').innerHTML = '';
+          const filtered = tvs.length > 0;
+          $('empty-title').textContent = filtered ? 'Nenhuma TV encontrada' : 'Nenhuma TV cadastrada';
+          $('empty-sub').textContent = filtered
+            ? 'Tente mudar a pesquisa ou limpar os filtros ativos.'
+            : 'Comece cadastrando sua primeira TV com marca, modelo, número de série, O.S. e posição na coluna.';
+          $('empty-clear-btn').style.display = filtered ? 'inline-flex' : 'none';
+          return;
+        }
+
+        $('table-container').style.display = viewMode === 'table' ? 'block' : 'none';
+        $('cards-container').style.display = viewMode === 'cards' ? 'grid' : 'none';
+
+        $('table-body').innerHTML = list.map(t => {
+          const st = t.status || 'bancada';
+          const posFull = formatPos(t.col, t.row);
+          const posCompact = formatPosCompact(t.col, t.row);
+          const hasPos = Boolean(cleanCol(t.col) || cleanRow(t.row));
+          return `
+            <tr data-open-detail="${esc(t.id)}">
+              <td>
+                <span class="pos-badge${hasPos ? '' : ' empty'}" title="${esc(posFull)}">${esc(hasPos ? posCompact : 'Sem posição')}</span>
+              </td>
+              <td>
+                <div class="brand-tag" style="margin-bottom:2px"><span class="brand-dot"></span>${esc(t.brand)}</div>
+                <div class="tv-model-cell">${esc(t.model)}</div>
+              </td>
+              <td>${t.serial ? `<span class="code-pill">${esc(t.serial)}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+              <td>${t.osNumber ? `<span class="os-pill">O.S. ${esc(t.osNumber)}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+              <td><span class="cat-pill">${esc(t.category || 'Outros')}</span></td>
+              <td><span class="status-pill status-${st}"><span class="dot"></span>${esc(statusLabel(st))}</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-action" type="button" data-action="edit" data-id="${esc(t.id)}" title="Editar TV" aria-label="Editar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button class="icon-action delete" type="button" data-action="del" data-id="${esc(t.id)}" title="Excluir TV" aria-label="Excluir">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+
+        $('cards-container').innerHTML = list.map(t => {
+          const st = t.status || 'bancada';
+          const hasPos = Boolean(cleanCol(t.col) || cleanRow(t.row));
+          return `
+            <article class="tv-card" data-open-detail="${esc(t.id)}">
+              <div class="tv-card-head">
+                <div style="min-width:0">
+                  <div class="brand-tag" style="margin-bottom:2px"><span class="brand-dot"></span>${esc(t.brand)}</div>
+                  <div class="tv-card-model">${esc(t.model)}</div>
+                </div>
+                <span class="status-pill status-${st}"><span class="dot"></span>${esc(statusLabel(st))}</span>
+              </div>
+
+              <div class="tv-card-row">
+                <span class="pos-badge${hasPos ? '' : ' empty'}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  ${esc(formatPos(t.col, t.row))}
+                </span>
+                ${t.osNumber ? `<span class="os-pill">O.S. ${esc(t.osNumber)}</span>` : ''}
+              </div>
+
+              <div class="tv-card-row">
+                ${t.serial ? `<span class="code-pill">Série: ${esc(t.serial)}</span>` : ''}
+                <span class="cat-pill">${esc(t.category || 'Outros')}</span>
+              </div>
+
+              ${t.notes ? `<div class="tv-card-notes">${esc(t.notes)}</div>` : ''}
+
+              <div class="tv-card-foot">
+                <span style="font-size:11.5px;color:var(--text-muted)">${fmtDate(t.updatedAt)}</span>
+                <div class="row-actions">
+                  <button class="icon-action" type="button" data-action="edit" data-id="${esc(t.id)}" title="Editar" aria-label="Editar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button class="icon-action delete" type="button" data-action="del" data-id="${esc(t.id)}" title="Excluir" aria-label="Excluir">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      // Render Positions Rack Map
+      function renderPositions() {
+        const q = norm($('pos-search').value);
+        const groups = new Map();
+
+        tvs.forEach(t => {
+          const hay = norm([t.brand, t.model, t.serial, t.osNumber, t.col, t.row, formatPos(t.col, t.row), t.category].join(' '));
+          if (q && !hay.includes(q)) return;
+          const colKey = cleanCol(t.col) || 'SEM';
+          if (!groups.has(colKey)) groups.set(colKey, []);
+          groups.get(colKey).push(t);
+        });
+
+        const sortedKeys = [...groups.keys()].sort((a, b) => {
+          if (a === 'SEM') return 1;
+          if (b === 'SEM') return -1;
+          return naturalCompare(a, b);
+        });
+
+        $('pos-empty').style.display = sortedKeys.length ? 'none' : 'flex';
+        $('cols-grid').innerHTML = sortedKeys.map(colKey => {
+          const items = groups.get(colKey).sort((a, b) => naturalCompare(cleanRow(a.row) || '9999', cleanRow(b.row) || '9999'));
+          const isUnassigned = colKey === 'SEM';
+          return `
+            <div class="col-card">
+              <div class="col-card-head">
+                <div class="col-card-title">
+                  <span class="col-letter" style="${isUnassigned ? 'background:var(--text-muted)' : ''}">${isUnassigned ? '?' : esc(colKey.slice(0, 3))}</span>
+                  <span>${isUnassigned ? 'Sem coluna definida' : `Coluna ${esc(colKey)}`}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="tab-badge">${items.length} ${items.length === 1 ? 'TV' : 'TVs'}</span>
+                  ${!isUnassigned ? `<button class="btn btn-secondary btn-sm" type="button" data-add-in-col="${esc(colKey)}" style="height:28px;padding:0 8px">+</button>` : ''}
+                </div>
+              </div>
+              <div class="slot-list">
+                ${items.map(t => {
+                  const r = cleanRow(t.row);
+                  const st = t.status || 'bancada';
+                  return `
+                    <button type="button" class="slot-item" data-open-detail="${esc(t.id)}">
+                      <div style="min-width:0;flex:1">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                          <strong class="mono" style="font-size:13.5px">${esc(t.model)}</strong>
+                          <span style="font-size:11.5px;color:var(--text-muted)">${esc(t.brand)}</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px">
+                          ${t.osNumber ? `<span class="os-pill" style="font-size:10.5px;padding:1px 6px">O.S. ${esc(t.osNumber)}</span>` : ''}
+                          <span class="status-pill status-${st}" style="font-size:10.5px;padding:2px 7px"><span class="dot"></span>${esc(statusLabel(st))}</span>
+                        </div>
+                      </div>
+                      <span class="slot-row-badge">${r ? (/^\d+$/.test(r) ? `${esc(r)}ª fileira` : esc(r)) : 'S/ fil.'}</span>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Render History
+      function renderHistory() {
+        const filterType = $('history-filter').value;
+        const list = history.filter(h => !filterType || h.type === filterType);
+        if (!list.length) {
+          $('history-list').innerHTML = `
+            <div class="empty-state">
+              <div class="empty-title">Sem registros no histórico</div>
+              <div class="empty-sub">Cadastros, mudanças de posição, alterações de status e exclusões aparecerão aqui.</div>
+            </div>`;
+          return;
+        }
+        $('history-list').innerHTML = list.map(h => {
+          const icon = h.type === 'add' ? '+' : (h.type === 'del' ? '−' : (h.type === 'move' ? '⇄' : '•'));
+          return `
+            <div class="history-item">
+              <div class="history-badge ${esc(h.type)}">${icon}</div>
+              <div class="history-body">
+                <div class="history-title">${esc(h.title)}</div>
+                <div class="history-meta">${esc(h.detail)} · ${fmtDate(h.ts)}</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Always re-render EVERY tab so zero stale DOM can ever appear!
+      function renderAll() {
+        renderTVs();
+        renderPositions();
+        renderHistory();
+      }
+
+      // Categories Manager
+      function renderCategoriesList() {
+        const sorted = [...categories].sort(naturalCompare);
+        $('cat-list').innerHTML = sorted.map(cat => {
+          const count = tvs.filter(t => t.category === cat).length;
+          return `
+            <div class="cat-item">
+              <div class="cat-item-info">
+                <span class="cat-item-name">${esc(cat)}</span>
+                <span class="tab-badge">${count}</span>
+              </div>
+              <div style="display:flex;gap:3px">
+                <button class="icon-action" type="button" data-rename-cat="${esc(cat)}" title="Renomear categoria" aria-label="Renomear">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button class="icon-action delete" type="button" data-del-cat="${esc(cat)}" title="Excluir categoria" aria-label="Excluir">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      function addCategory(rawName) {
+        const name = (rawName || '').trim();
+        if (!name) return null;
+        const existing = categories.find(c => norm(c) === norm(name));
+        if (existing) {
+          toast(`A categoria "${existing}" já existe.`);
+          return existing;
+        }
+        categories.push(name);
+        logHistory('info', 'Categoria criada', `Nova categoria: "${name}"`);
+        saveData();
+        populateOptions();
+        renderCategoriesList();
+        toast(`Categoria "${name}" criada!`);
+        return name;
+      }
+
+      // Tabs
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === `tab-${tab}`));
+        document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        if (tab === 'posicoes') renderPositions();
+        if (tab === 'historico') renderHistory();
+        window.scrollTo({ top: 0 });
+      }
+
+      // Live position preview & duplicate warnings
+      function updatePosPreview() {
+        const text = formatPos($('tv-col').value, $('tv-row').value);
+        const box = $('tv-pos-preview');
+        box.textContent = text;
+        box.className = 'pos-badge' + (text === 'Sem posição' ? ' empty' : '');
+      }
+      function checkDuplicates() {
+        const curId = $('tv-id').value;
+        const ser = norm($('tv-serial').value);
+        const os = norm($('tv-os').value);
+
+        const dupSer = ser ? tvs.find(t => t.id !== curId && norm(t.serial) === ser) : null;
+        const warnSer = $('warn-serial');
+        if (dupSer) {
+          warnSer.textContent = `Atenção: série já cadastrada em ${dupSer.brand} ${dupSer.model} (${formatPosCompact(dupSer.col, dupSer.row)}).`;
+          warnSer.classList.add('show');
+        } else warnSer.classList.remove('show');
+
+        const dupOs = os ? tvs.find(t => t.id !== curId && norm(t.osNumber) === os) : null;
+        const warnOs = $('warn-os');
+        if (dupOs) {
+          warnOs.textContent = `Atenção: O.S. já cadastrada em ${dupOs.brand} ${dupOs.model} (${formatPosCompact(dupOs.col, dupOs.row)}).`;
+          warnOs.classList.add('show');
+        } else warnOs.classList.remove('show');
+      }
+
+      // Open Add / Edit TV Modal
+      function openTVModal(tv = null, preset = null) {
+        populateOptions();
+        $('form-tv').reset();
+        $('warn-serial').classList.remove('show');
+        $('warn-os').classList.remove('show');
+
+        if (tv) {
+          $('modal-tv-title').textContent = 'Editar TV';
+          $('btn-save-tv').textContent = 'Salvar Alterações';
+          $('tv-id').value = tv.id;
+          $('tv-brand').value = tv.brand || '';
+          $('tv-model').value = tv.model || '';
+          $('tv-serial').value = tv.serial || '';
+          $('tv-os').value = tv.osNumber || '';
+          $('tv-col').value = cleanCol(tv.col);
+          $('tv-row').value = cleanRow(tv.row);
+          if (tv.category && !categories.includes(tv.category)) {
+            categories.push(tv.category);
+            populateOptions();
+          }
+          $('tv-category').value = tv.category || categories[0];
+          $('tv-status').value = tv.status || 'bancada';
+          $('tv-notes').value = tv.notes || '';
+        } else {
+          $('modal-tv-title').textContent = 'Nova TV';
+          $('btn-save-tv').textContent = 'Cadastrar TV';
+          $('tv-id').value = '';
+          $('tv-brand').value = filters.brand || '';
+          $('tv-col').value = preset?.col || filters.col || '';
+          $('tv-category').value = filters.category || categories[0];
+          $('tv-status').value = filters.status || 'bancada';
+        }
+        updatePosPreview();
+        openModal('modal-tv');
+        setTimeout(() => $('tv-brand').focus(), 80);
+      }
+
+      // Open Detail Modal
+      function openDetailModal(id) {
+        const t = tvs.find(x => x.id === id);
+        if (!t) return;
+        activeDetailId = id;
+        const st = t.status || 'bancada';
+        $('detail-brand').textContent = t.brand;
+        $('detail-model').textContent = t.model;
+        const hasPos = Boolean(cleanCol(t.col) || cleanRow(t.row));
+        $('detail-pos').textContent = formatPos(t.col, t.row);
+        $('detail-pos').className = 'pos-badge' + (hasPos ? '' : ' empty');
+        $('detail-cat').textContent = t.category || 'Outros';
+        $('detail-dates').textContent = `Cadastrada: ${fmtDate(t.createdAt || t.updatedAt)} · Atualizada: ${fmtDate(t.updatedAt)}`;
+        $('detail-serial').textContent = t.serial || 'Não informado';
+        $('copy-serial').style.display = t.serial ? 'grid' : 'none';
+        $('detail-os').textContent = t.osNumber ? `O.S. ${t.osNumber}` : 'Sem O.S.';
+        $('copy-os').style.display = t.osNumber ? 'grid' : 'none';
+
+        $('detail-status-grid').innerHTML = STATUS_ORDER.map(k =>
+          `<button type="button" class="status-opt st-${k}${k === st ? ' active' : ''}" data-set-status="${k}">${esc(STATUS_MAP[k])}</button>`
+        ).join('');
+
+        if (t.notes) {
+          $('detail-notes-wrap').style.display = 'flex';
+          $('detail-notes').textContent = t.notes;
+        } else {
+          $('detail-notes-wrap').style.display = 'none';
+        }
+        openModal('modal-detail');
+      }
+
+      async function deleteTV(id) {
+        const t = tvs.find(x => x.id === id);
+        if (!t) return;
+        const ok = await confirmDialog('Excluir TV?', `Deseja remover "${t.brand} ${t.model}"${t.osNumber ? ` (O.S. ${t.osNumber})` : ''}?`, 'Excluir');
+        if (!ok) return;
+        const idx = tvs.findIndex(x => x.id === id);
+        tvs = tvs.filter(x => x.id !== id);
+        logHistory('del', `${t.brand} ${t.model}`, `Excluída · ${formatPos(t.col, t.row)}${t.osNumber ? ' · O.S. ' + t.osNumber : ''}`);
+        saveData();
+        closeModal('modal-detail');
+        renderAll();
+        toast(`"${t.model}" excluída.`, () => {
+          tvs.splice(idx, 0, t);
+          saveData();
+          renderAll();
+        });
+      }
+
+      function copyText(text, label) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast(`${label} copiado!`)).catch(() => fallbackCopy(text, label));
+        } else fallbackCopy(text, label);
+      }
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast(`${label} copiado!`); } catch {}
+        ta.remove();
+      }
+
+      // Clear ALL data (bulletproof!)
+      function resetFiltersUI() {
+        filters = { search: '', brand: '', category: '', col: '', status: '', hasOs: false, sort: 'updated' };
+        $('search-input').value = '';
+        $('search-clear').classList.remove('show');
+        $('search-wrap').classList.remove('has-value');
+        $('filter-sort').value = 'updated';
+        $('pos-search').value = '';
+        $('history-filter').value = '';
+      }
+
+      // CSV Export / Import
+      function csvCell(v) {
+        const s = (v ?? '').toString();
+        return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+      function exportCSV() {
+        if (!tvs.length) { toast('Nenhuma TV para exportar.'); return; }
+        const headers = ['Marca', 'Modelo', 'Número de Série', 'Número da O.S.', 'Categoria', 'Coluna', 'Fileira', 'Status', 'Observações'];
+        const rows = tvs.map(t => [
+          t.brand, t.model, t.serial || '', t.osNumber || '',
+          t.category || 'Outros', cleanCol(t.col), cleanRow(t.row),
+          statusLabel(t.status), t.notes || ''
+        ].map(csvCell).join(';'));
+        const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+        downloadFile(csv, `tvstock-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+        toast('Planilha CSV exportada!');
+      }
+      function parseCSVLine(line, sep) {
+        const out = []; let cur = ''; let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q;
+          } else if (ch === sep && !q) { out.push(cur); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur);
+        return out;
+      }
+      function parseStatus(raw) {
+        const s = norm(raw);
+        if (s.includes('aguard')) return 'aguardando';
+        if (s.includes('pront')) return 'pronta';
+        if (s.includes('sem consert')) return 'sem_conserto';
+        if (s.includes('entreg')) return 'entregue';
+        return 'bancada';
+      }
+      function importCSV(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = (reader.result || '').toString().replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) { toast('Arquivo CSV vazio.'); return; }
+          const sep = lines[0].includes(';') ? ';' : ',';
+          const hdr = parseCSVLine(lines[0], sep).map(norm);
+          const col = (...keys) => hdr.findIndex(h => keys.some(k => h.includes(k)));
+          const cBrand = col('marca');
+          const cModel = col('modelo');
+          const cSerial = col('serie', 'serial');
+          const cOs = hdr.findIndex(h => /\bo\.?s\.?\b|ordem/.test(h));
+          const cCat = col('categ');
+          const cCol = col('coluna');
+          const cRow = col('fileira', 'linha');
+          const cStatus = col('status', 'situa');
+          const cNotes = col('obs', 'defeito', 'nota');
+
+          let added = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const p = parseCSVLine(lines[i], sep);
+            const brand = (p[cBrand >= 0 ? cBrand : 0] || '').trim();
+            const model = (p[cModel >= 0 ? cModel : 1] || '').trim().toUpperCase();
+            if (!brand && !model) continue;
+            const cat = (cCat >= 0 && p[cCat]?.trim()) ? p[cCat].trim() : (categories[0] || 'Outros');
+            if (!categories.some(c => norm(c) === norm(cat))) categories.push(cat);
+            const now = Date.now();
+            tvs.unshift({
+              id: uid(),
+              brand: brand || 'Sem marca',
+              model: model || 'SEM MODELO',
+              serial: cSerial >= 0 ? (p[cSerial] || '').trim().toUpperCase() : '',
+              osNumber: cOs >= 0 ? (p[cOs] || '').trim().toUpperCase() : '',
+              category: cat,
+              col: cCol >= 0 ? cleanCol(p[cCol]) : '',
+              row: cRow >= 0 ? cleanRow(p[cRow]) : '',
+              status: cStatus >= 0 ? parseStatus(p[cStatus]) : 'bancada',
+              notes: cNotes >= 0 ? (p[cNotes] || '').trim() : '',
+              createdAt: now, updatedAt: now
+            });
+            added++;
+          }
+          if (added > 0) {
+            logHistory('add', 'Importação CSV', `${added} TVs adicionadas de "${file.name}"`);
+            saveData(); closeModal('modal-data'); renderAll();
+            toast(`${added} TVs importadas!`);
+          } else toast('Nenhuma TV válida encontrada no CSV.');
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+      function exportJSON() {
+        const payload = JSON.stringify({ app: 'TVStock', version: APP_VERSION, exportedAt: new Date().toISOString(), tvs, categories, history }, null, 2);
+        downloadFile(payload, `backup-tvstock-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+        toast('Backup JSON salvo!');
+      }
+      function importJSON(file) {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const data = JSON.parse(reader.result);
+            const list = Array.isArray(data.tvs) ? data.tvs : (Array.isArray(data) ? data : null);
+            if (!list) throw new Error('inválido');
+            const ok = await confirmDialog('Restaurar backup?', `Substituir os dados atuais pelas ${list.length} TVs de "${file.name}"?`, 'Restaurar', false);
+            if (!ok) return;
+            tvs = list;
+            if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
+            if (Array.isArray(data.history)) history = data.history;
+            resetFiltersUI();
+            saveData(); closeModal('modal-data'); renderAll();
+            toast('Backup restaurado!');
+          } catch { toast('Arquivo JSON inválido.'); }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Updates checker
+      function parseVer(v) {
+        return (v || '0').toString().replace(/^v/i, '').split(/[^\d]+/).filter(Boolean).map(n => parseInt(n, 10) || 0);
+      }
+      function isNewer(rv, lv, rb, lb) {
+        const a = parseVer(rv), b = parseVer(lv);
+        for (let i = 0; i < Math.max(a.length, b.length); i++) {
+          if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+        }
+        return (Number(rb) || 0) > (Number(lb) || 0);
+      }
+      function getUpdateSource() { return (lsGet(STORAGE_UPDATE_SOURCE) || DEFAULT_UPDATE_SOURCE || '').trim(); }
+      function setUpdateDots(show) {
+        ['btn-open-updates', 'btn-updates-from-data', 'bnav-data'].forEach(id => {
+          const el = $(id); if (el) el.classList.toggle('show-dot', !!show);
+        });
+      }
+      function initUpdatesUI() {
+        $('header-ver').textContent = `v${APP_VERSION}`;
+        $('app-version-label').textContent = `v${APP_VERSION} (Build ${APP_BUILD})`;
+        $('data-version-pill').textContent = `v${APP_VERSION}`;
+        $('update-source-input').value = getUpdateSource();
+        $('update-auto-check').checked = lsGet(STORAGE_UPDATE_AUTO) === '1';
+      }
+      function setUpdateStatus(kind, title, desc, notes, dlUrl, dlLabel) {
+        $('update-status-box').className = 'update-status' + (kind ? ' ' + kind : '');
+        $('update-status-title').textContent = title;
+        $('update-status-desc').textContent = desc;
+        const n = $('update-notes');
+        if (notes) { n.textContent = notes; n.style.display = 'block'; } else n.style.display = 'none';
+        const dl = $('btn-download-update');
+        if (dlUrl) { dl.href = dlUrl; dl.textContent = dlLabel || 'Baixar APK atualizado'; dl.style.display = 'inline-flex'; }
+        else dl.style.display = 'none';
+      }
+      async function checkForUpdates(silent = false) {
+        const raw = ($('update-source-input').value || getUpdateSource()).trim();
+        lsSet(STORAGE_UPDATE_SOURCE, raw);
+        let url = '', mode = 'json';
+        if (!raw) {
+          if (location.protocol === 'http:' || location.protocol === 'https:') url = './version.json?t=' + Date.now();
+          else {
+            if (!silent) setUpdateStatus('error', 'Configure a fonte de atualização', 'Informe seu repositório GitHub (ex.: seunome/tvstock) ou link direto de um version.json.');
+            return;
+          }
+        } else if (/^https?:\/\//i.test(raw)) {
+          url = raw + (raw.includes('?') ? '&' : '?') + 't=' + Date.now();
+          mode = /api\.github\.com\/repos\//i.test(raw) ? 'github' : 'json';
+        } else if (/^[\w.-]+\/[\w.-]+$/.test(raw)) {
+          url = `https://api.github.com/repos/${raw}/releases/latest`;
+          mode = 'github';
+        } else {
+          if (!silent) setUpdateStatus('error', 'Formato inválido', 'Use usuario/repositorio (GitHub) ou URL iniciando com https://');
+          return;
+        }
+
+        const icon = $('icon-check-updates'), btn = $('btn-check-updates');
+        if (!silent) { btn.disabled = true; icon.classList.add('spin'); setUpdateStatus('', 'Pesquisando...', `Consultando ${raw || 'servidor'}...`); }
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          let rv = '', rb = 0, notes = '', dlUrl = '', dlLabel = 'Baixar APK';
+          if (mode === 'github') {
+            rv = (data.tag_name || data.name || '').replace(/^v/i, '');
+            notes = (data.body || '').trim();
+            const apk = (data.assets || []).find(a => /\.apk$/i.test(a.name));
+            dlUrl = apk ? apk.browser_download_url : (data.html_url || '');
+            dlLabel = apk ? `Baixar ${apk.name}` : 'Abrir Release';
+          } else {
+            rv = (data.version || '').toString().replace(/^v/i, '');
+            rb = Number(data.build) || 0;
+            notes = (data.notes || '').trim();
+            dlUrl = (data.apkUrl || '').trim();
+          }
+          if (!rv) throw new Error('Versão ausente');
+          if (isNewer(rv, APP_VERSION, rb, APP_BUILD)) {
+            setUpdateDots(true);
+            setUpdateStatus('available', `Nova versão disponível: v${rv}!`, `Você está na v${APP_VERSION}. Faça um backup antes se desejar.`, notes, dlUrl, dlLabel);
+            if (silent) toast(`Nova versão disponível: v${rv}!`);
+          } else {
+            setUpdateDots(false);
+            if (!silent) setUpdateStatus('ok', 'App atualizado!', `Você já está na versão mais recente (v${APP_VERSION}).`, notes ? `Notas:\n${notes}` : '');
+          }
+        } catch (err) {
+          if (!silent) setUpdateStatus('error', 'Falha ao verificar', `Confira sua internet e a URL informada. (${err.message})`);
+        } finally {
+          if (!silent) { btn.disabled = false; icon.classList.remove('spin'); }
+        }
+      }
+
+      // Events
+      function bindEvents() {
+        document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+        $('btn-theme').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+        $('btn-print').addEventListener('click', () => window.print());
+
+        $('btn-new-tv').addEventListener('click', () => openTVModal());
+        $('empty-add-btn').addEventListener('click', () => openTVModal());
+        $('bnav-add').addEventListener('click', () => openTVModal());
+
+        $('btn-open-data').addEventListener('click', () => openModal('modal-data'));
+        $('bnav-data').addEventListener('click', () => openModal('modal-data'));
+
+        const openCats = () => { renderCategoriesList(); openModal('modal-categories'); };
+        $('btn-open-categories').addEventListener('click', openCats);
+        $('btn-cats-shortcut').addEventListener('click', openCats);
+        $('btn-cats-from-data').addEventListener('click', () => { closeModal('modal-data'); openCats(); });
+
+        $('btn-open-updates').addEventListener('click', () => { initUpdatesUI(); openModal('modal-updates'); });
+        $('btn-updates-from-data').addEventListener('click', () => { closeModal('modal-data'); initUpdatesUI(); openModal('modal-updates'); });
+
+        document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+        document.querySelectorAll('.modal-backdrop').forEach(bd => {
+          bd.addEventListener('click', (e) => { if (e.target === bd && bd.id !== 'modal-confirm') closeModal(bd.id); });
+        });
+
+        // View toggle
+        const syncView = () => {
+          $('view-table').classList.toggle('active', viewMode === 'table');
+          $('view-cards').classList.toggle('active', viewMode === 'cards');
+        };
+        syncView();
+        $('view-table').addEventListener('click', () => { viewMode = 'table'; lsSet(STORAGE_VIEW, viewMode); syncView(); renderTVs(); });
+        $('view-cards').addEventListener('click', () => { viewMode = 'cards'; lsSet(STORAGE_VIEW, viewMode); syncView(); renderTVs(); });
+
+        $('btn-toggle-filters').addEventListener('click', () => $('filters-grid').classList.toggle('open'));
+
+        // Search
+        const syncSearch = () => {
+          const has = $('search-input').value.length > 0;
+          $('search-clear').classList.toggle('show', has);
+          $('search-wrap').classList.toggle('has-value', has);
+        };
+        $('search-input').addEventListener('input', (e) => { filters.search = e.target.value; syncSearch(); renderTVs(); });
+        $('search-clear').addEventListener('click', () => { $('search-input').value = ''; filters.search = ''; syncSearch(); renderTVs(); $('search-input').focus(); });
+
+        // Filters
+        $('filter-brand').addEventListener('change', (e) => { filters.brand = e.target.value; renderTVs(); });
+        $('filter-category').addEventListener('change', (e) => { filters.category = e.target.value; renderTVs(); });
+        $('filter-col').addEventListener('change', (e) => { filters.col = e.target.value; renderTVs(); });
+        $('filter-status').addEventListener('change', (e) => { filters.status = e.target.value; renderTVs(); });
+        $('filter-sort').addEventListener('change', (e) => { filters.sort = e.target.value; renderTVs(); });
+
+        const clearFilters = () => { resetFiltersUI(); renderTVs(); };
+        $('btn-clear-filters').addEventListener('click', clearFilters);
+        $('empty-clear-btn').addEventListener('click', clearFilters);
+
+        $('active-chips-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-clear-chip]');
+          if (!btn) return;
+          const k = btn.dataset.clearChip;
+          if (k === 'hasOs') filters.hasOs = false;
+          else { filters[k] = ''; if (k === 'search') { $('search-input').value = ''; syncSearch(); } }
+          renderTVs();
+        });
+
+        // KPI clickable filters
+        $('kpi-total').addEventListener('click', () => { clearFilters(); switchTab('tvs'); });
+        $('kpi-os').addEventListener('click', () => { filters.hasOs = !filters.hasOs; switchTab('tvs'); renderTVs(); });
+        $('kpi-aguardando').addEventListener('click', () => { filters.status = filters.status === 'aguardando' ? '' : 'aguardando'; switchTab('tvs'); renderTVs(); });
+        $('kpi-prontas').addEventListener('click', () => { filters.status = filters.status === 'pronta' ? '' : 'pronta'; switchTab('tvs'); renderTVs(); });
+
+        // Delegated clicks on TV table & cards
+        const handleListClick = (e) => {
+          const act = e.target.closest('[data-action]');
+          if (act) {
+            e.stopPropagation();
+            const id = act.dataset.id;
+            const tv = tvs.find(x => x.id === id);
+            if (!tv) return;
+            if (act.dataset.action === 'edit') openTVModal(tv);
+            else if (act.dataset.action === 'del') deleteTV(id);
+            return;
+          }
+          const open = e.target.closest('[data-open-detail]');
+          if (open) openDetailModal(open.dataset.openDetail);
+        };
+        $('table-body').addEventListener('click', handleListClick);
+        $('cards-container').addEventListener('click', handleListClick);
+
+        // Positions map
+        $('pos-search').addEventListener('input', renderPositions);
+        $('cols-grid').addEventListener('click', (e) => {
+          const addBtn = e.target.closest('[data-add-in-col]');
+          if (addBtn) { openTVModal(null, { col: addBtn.dataset.addInCol }); return; }
+          const open = e.target.closest('[data-open-detail]');
+          if (open) openDetailModal(open.dataset.openDetail);
+        });
+
+        // Detail modal
+        $('detail-status-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-set-status]');
+          if (!btn || !activeDetailId) return;
+          const t = tvs.find(x => x.id === activeDetailId);
+          if (!t) return;
+          const prev = t.status || 'bancada';
+          const next = btn.dataset.setStatus;
+          if (prev === next) return;
+          t.status = next;
+          t.updatedAt = Date.now();
+          logHistory('move', `${t.brand} ${t.model}`, `Status: ${statusLabel(prev)} → ${statusLabel(next)}`);
+          saveData();
+          renderAll();
+          openDetailModal(t.id);
+          toast(`Status: ${statusLabel(next)}`);
+        });
+        $('copy-serial').addEventListener('click', () => {
+          const t = tvs.find(x => x.id === activeDetailId);
+          if (t?.serial) copyText(t.serial, 'Número de série');
+        });
+        $('copy-os').addEventListener('click', () => {
+          const t = tvs.find(x => x.id === activeDetailId);
+          if (t?.osNumber) copyText(t.osNumber, 'Número da O.S.');
+        });
+        $('detail-edit').addEventListener('click', () => {
+          const t = tvs.find(x => x.id === activeDetailId);
+          closeModal('modal-detail');
+          if (t) openTVModal(t);
+        });
+        $('detail-dup').addEventListener('click', () => {
+          const t = tvs.find(x => x.id === activeDetailId);
+          if (!t) return;
+          const now = Date.now();
+          const copy = { ...clone(t), id: uid(), serial: '', osNumber: '', createdAt: now, updatedAt: now };
+          tvs.unshift(copy);
+          logHistory('add', `${copy.brand} ${copy.model}`, `TV duplicada · ${formatPos(copy.col, copy.row)}`);
+          saveData(); closeModal('modal-detail'); renderAll(); openTVModal(copy);
+          toast('TV duplicada! Informe a nova série/O.S.');
+        });
+        $('detail-delete').addEventListener('click', () => { if (activeDetailId) deleteTV(activeDetailId); });
+
+        // Quick create category right inside TV form
+        $('btn-quick-new-cat').addEventListener('click', async () => {
+          const val = await promptDialog('Nova categoria', 'Digite o nome da categoria:', '', 'Criar');
+          if (!val) return;
+          const created = addCategory(val);
+          if (created) $('tv-category').value = created;
+        });
+
+        // Categories Manager modal
+        $('form-add-cat').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = $('new-cat-name');
+          if (!inp.value.trim()) { inp.focus(); return; }
+          addCategory(inp.value);
+          inp.value = '';
+          inp.focus();
+        });
+        $('cat-list').addEventListener('click', async (e) => {
+          const ren = e.target.closest('[data-rename-cat]');
+          if (ren) {
+            const oldName = ren.dataset.renameCat;
+            const next = await promptDialog('Renomear categoria', `Novo nome para "${oldName}":`, oldName, 'Renomear');
+            if (!next || next === oldName) return;
+            if (categories.some(c => c !== oldName && norm(c) === norm(next))) {
+              toast('Já existe uma categoria com esse nome.');
+              return;
+            }
+            categories = categories.map(c => c === oldName ? next : c);
+            tvs.forEach(t => { if (t.category === oldName) t.category = next; });
+            if (filters.category === oldName) filters.category = next;
+            logHistory('info', 'Categoria renomeada', `"${oldName}" → "${next}"`);
+            saveData(); renderCategoriesList(); renderAll();
+            toast('Categoria renomeada!');
+            return;
+          }
+          const del = e.target.closest('[data-del-cat]');
+          if (del) {
+            const cat = del.dataset.delCat;
+            if (categories.length <= 1) { toast('Mantenha pelo menos uma categoria.'); return; }
+            const count = tvs.filter(t => t.category === cat).length;
+            const fallback = categories.find(c => c !== cat);
+            const msg = count > 0
+              ? `${count} ${count === 1 ? 'TV usa' : 'TVs usam'} esta categoria. Elas serão movidas para "${fallback}". Deseja excluir "${cat}"?`
+              : `Deseja excluir a categoria "${cat}"?`;
+            const ok = await confirmDialog('Excluir categoria?', msg, 'Excluir');
+            if (!ok) return;
+            categories = categories.filter(c => c !== cat);
+            if (count > 0) tvs.forEach(t => { if (t.category === cat) t.category = fallback; });
+            if (filters.category === cat) filters.category = '';
+            logHistory('del', 'Categoria excluída', `"${cat}"${count ? ` · TVs movidas para "${fallback}"` : ''}`);
+            saveData(); renderCategoriesList(); renderAll();
+            toast('Categoria excluída.');
+          }
+        });
+
+        // Form live helpers
+        $('tv-col').addEventListener('input', updatePosPreview);
+        $('tv-row').addEventListener('input', updatePosPreview);
+        $('tv-serial').addEventListener('input', checkDuplicates);
+        $('tv-os').addEventListener('input', checkDuplicates);
+
+        // Save TV
+        $('form-tv').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const brand = $('tv-brand').value.trim();
+          const model = $('tv-model').value.trim().toUpperCase();
+          if (!brand) { toast('Informe a marca da TV.'); $('tv-brand').focus(); return; }
+          if (!model) { toast('Informe o modelo da TV.'); $('tv-model').focus(); return; }
+
+          const id = $('tv-id').value;
+          const now = Date.now();
+          const data = {
+            brand,
+            model,
+            serial: $('tv-serial').value.trim().toUpperCase(),
+            osNumber: $('tv-os').value.trim().toUpperCase(),
+            col: cleanCol($('tv-col').value),
+            row: cleanRow($('tv-row').value),
+            category: $('tv-category').value || categories[0] || 'Outros',
+            status: $('tv-status').value || 'bancada',
+            notes: $('tv-notes').value.trim(),
+            updatedAt: now
+          };
+
+          if (id) {
+            const idx = tvs.findIndex(x => x.id === id);
+            if (idx >= 0) {
+              const old = tvs[idx];
+              const oldPos = formatPos(old.col, old.row);
+              const newPos = formatPos(data.col, data.row);
+              tvs[idx] = { ...old, ...data };
+              const detail = oldPos !== newPos
+                ? `Movida: ${oldPos} → ${newPos}`
+                : `Editada · ${newPos}${data.osNumber ? ' · O.S. ' + data.osNumber : ''}`;
+              logHistory('move', `${data.brand} ${data.model}`, detail);
+              toast('TV atualizada!');
+            }
+          } else {
+            tvs.unshift({ id: uid(), createdAt: now, ...data });
+            logHistory('add', `${data.brand} ${data.model}`, `${formatPos(data.col, data.row)}${data.osNumber ? ' · O.S. ' + data.osNumber : ''}`);
+            toast('TV cadastrada!');
+          }
+
+          saveData();
+          closeModal('modal-tv');
+          renderAll();
+        });
+
+        // History
+        $('history-filter').addEventListener('change', renderHistory);
+        $('btn-clear-history').addEventListener('click', async () => {
+          if (!history.length) return;
+          const ok = await confirmDialog('Limpar histórico?', 'Deseja apagar todos os registros do histórico? As TVs serão mantidas.', 'Limpar');
+          if (!ok) return;
+          history = []; saveData(); renderHistory(); toast('Histórico limpo.');
+        });
+
+        // Data / Export / Import / CLEAR ALL
+        $('btn-export-csv').addEventListener('click', exportCSV);
+        $('input-import-csv').addEventListener('change', (e) => { if (e.target.files[0]) importCSV(e.target.files[0]); e.target.value = ''; });
+        $('btn-export-json').addEventListener('click', exportJSON);
+        $('input-import-json').addEventListener('change', (e) => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ''; });
+        $('btn-clear-all').addEventListener('click', async () => {
+          const ok = await confirmDialog(
+            'Zerar todos os dados?',
+            'Isso vai apagar TODAS as TVs cadastradas e o histórico deste aparelho agora. Suas categorias serão mantidas.',
+            'Zerar tudo',
+            true
+          );
+          if (!ok) return;
+          tvs = [];
+          history = [];
+          activeDetailId = null;
+          resetFiltersUI();
+          saveData();
+          closeModal('modal-data');
+          renderAll();
+          switchTab('tvs');
+          toast('Tudo zerado com sucesso!');
+        });
+
+        // Updates
+        $('update-source-input').addEventListener('change', (e) => lsSet(STORAGE_UPDATE_SOURCE, e.target.value.trim()));
+        $('update-auto-check').addEventListener('change', (e) => lsSet(STORAGE_UPDATE_AUTO, e.target.checked ? '1' : '0'));
+        $('btn-check-updates').addEventListener('click', () => checkForUpdates(false));
+        $('btn-backup-before-update').addEventListener('click', exportJSON);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target.tagName || '').toLowerCase();
+          const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+          if (e.key === 'Escape') {
+            window.__tvstockHandleBack();
+          } else if (e.key === '/' && !typing && currentTab === 'tvs') {
+            e.preventDefault(); $('search-input').focus();
+          } else if (e.key.toLowerCase() === 'n' && !typing && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault(); openTVModal();
+          }
+        });
+      }
+
+      // Register SW (http/https only)
+      if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Init
+      initTheme();
+      loadData();
+      bindEvents();
+      initUpdatesUI();
+      renderAll();
+      if (lsGet(STORAGE_UPDATE_AUTO) === '1') {
+        setTimeout(() => checkForUpdates(true), 2200);
+      }
+    })();
+  </script>
+</body>
+</html>

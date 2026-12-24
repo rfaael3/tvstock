@@ -1,0 +1,12 @@
+node_modules/
+android-signing/
+*.apk
+*.jks
+*.keystore
+www/
+.DS_Store
+
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
