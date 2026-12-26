@@ -753,6 +753,78 @@
     .spin { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Account & Sync UI */
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 99px; flex-shrink: 0;
+      background: var(--text-muted);
+    }
+    .sync-dot.online { background: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+    .sync-dot.syncing { background: var(--sky); animation: pulse 1s ease-in-out infinite; }
+    .sync-dot.pending { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+    .sync-dot.error { background: var(--rose); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .mobile-sync-pill {
+      display: none;
+      align-items: center; gap: 6px;
+      height: 36px; padding: 0 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 12px; font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .mobile-sync-pill:active { background: var(--surface-hover); }
+
+    .segmented-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--surface-muted); border: 1px solid var(--border);
+      padding: 4px; border-radius: var(--radius-sm);
+    }
+    .seg-tab {
+      padding: 8px 10px; border-radius: 6px;
+      font-size: 13px; font-weight: 600; color: var(--text-secondary);
+      text-align: center; transition: all 0.14s ease;
+    }
+    .seg-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap .input { padding-right: 42px; }
+    .pw-toggle {
+      position: absolute; right: 6px; width: 32px; height: 32px;
+      border-radius: 6px; display: grid; place-items: center; color: var(--text-muted);
+    }
+    .pw-toggle:hover { background: var(--surface-hover); color: var(--text); }
+
+    .account-error {
+      display: none; padding: 9px 12px; border-radius: 9px;
+      background: var(--rose-soft); border: 1px solid var(--rose-border);
+      color: var(--rose); font-size: 12.5px; font-weight: 500;
+    }
+    .account-error.show { display: block; }
+
+    .account-profile {
+      padding: 14px; border-radius: 12px;
+      background: var(--surface-muted); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .account-avatar {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #fff; font-weight: 700; font-size: 17px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .sync-status-card {
+      padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px;
+    }
+    .sync-status-card.online { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .sync-status-card.pending { border-color: var(--amber-border); background: var(--amber-soft); }
+    .sync-status-card.error { border-color: var(--rose-border); background: var(--rose-soft); }
+
     /* Toast */
     .toast-container {
       position: fixed; bottom: 22px; right: 22px; z-index: 300;
@@ -822,6 +894,7 @@
       .kpi-value { font-size: 21px; }
       .kpi-icon { width: 32px; height: 32px; }
       .topbar-actions .hide-mobile { display: none; }
+      .mobile-sync-pill { display: inline-flex; }
       .mobile-filter-btn { display: inline-flex; height: 42px; }
       .view-toggle { display: none; }
       .search-input, .select, .input, .textarea { font-size: 16px; }
@@ -890,6 +963,14 @@
       </nav>
 
       <div class="topbar-actions">
+        <button class="mobile-sync-pill" id="btn-mobile-account" type="button" title="Conta e sincronização">
+          <span class="sync-dot" id="mobile-sync-dot"></span>
+          <span id="mobile-sync-label">Entrar</span>
+        </button>
+        <button class="btn btn-secondary hide-mobile" id="btn-open-account" type="button" title="Conta e sincronização entre aparelhos">
+          <span class="sync-dot" id="desktop-sync-dot"></span>
+          <span id="desktop-sync-label">Conta</span>
+        </button>
         <button class="btn btn-secondary hide-mobile" id="btn-open-categories" title="Gerenciar categorias">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
           Categorias
@@ -1313,6 +1394,17 @@
       <div class="modal-body">
         <div class="data-card">
           <div>
+            <div class="data-card-title">
+              <span class="sync-dot" id="data-sync-dot"></span>
+              Conta &amp; Sincronização
+            </div>
+            <div class="data-card-sub" id="data-sync-sub">Entre com a mesma conta em 2 celulares para sincronizar ao vivo.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-account-from-data" type="button">Abrir</button>
+        </div>
+
+        <div class="data-card">
+          <div>
             <div class="data-card-title">Categorias</div>
             <div class="data-card-sub">Crie ou organize suas categorias de TVs.</div>
           </div>
@@ -1321,7 +1413,7 @@
 
         <div class="data-card">
           <div>
-            <div class="data-card-title">Atualizações <span class="version-pill" id="data-version-pill">v2.1.0</span></div>
+            <div class="data-card-title">Atualizações <span class="version-pill" id="data-version-pill">v2.2.0</span></div>
             <div class="data-card-sub">Pesquise se há nova versão disponível.</div>
           </div>
           <button class="btn btn-primary btn-sm has-update-dot" id="btn-updates-from-data" type="button">Verificar</button>
@@ -1375,7 +1467,7 @@
       <div class="modal-header">
         <div>
           <div class="modal-title" id="modal-updates-title">Atualizações do TVStock</div>
-          <div class="modal-sub">Versão instalada: <span class="mono" id="app-version-label">v2.1.0 (Build 4)</span></div>
+          <div class="modal-sub">Versão instalada: <span class="mono" id="app-version-label">v2.2.0 (Build 5)</span></div>
         </div>
         <button class="icon-action" data-close="modal-updates" type="button" aria-label="Fechar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -1422,6 +1514,104 @@
     </div>
   </div>
 
+  <!-- MODAL: Account & Real-Time Cloud Sync -->
+  <div class="modal-backdrop" id="modal-account" role="dialog" aria-modal="true" aria-labelledby="modal-account-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-account-title">Conta &amp; Sincronização</div>
+          <div class="modal-sub">Use o mesmo estoque em 2 ou mais telefones em tempo real.</div>
+        </div>
+        <button class="icon-action" data-close="modal-account" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Logged-out View -->
+      <form id="form-account" class="modal-body" novalidate>
+        <div class="segmented-2">
+          <button type="button" class="seg-tab active" data-auth-mode="login">Entrar</button>
+          <button type="button" class="seg-tab" data-auth-mode="register">Criar conta</button>
+        </div>
+        <input type="hidden" id="auth-mode" value="login" />
+
+        <div class="field" id="auth-name-wrap" style="display:none">
+          <label for="auth-name">Seu nome <span class="field-hint">opcional</span></label>
+          <input type="text" id="auth-name" class="input" placeholder="Ex: Rafael" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="auth-email">E-mail *</label>
+          <input type="email" id="auth-email" class="input" placeholder="voce@email.com" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="auth-password">Senha * <span class="field-hint">mín. 6 caracteres</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="auth-password" class="input" placeholder="Digite sua senha" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" id="btn-toggle-pw" aria-label="Mostrar senha">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="auth-device">Nome deste aparelho <span class="field-hint">opcional</span></label>
+          <input type="text" id="auth-device" class="input" placeholder="Ex: Celular da Loja, Meu Celular" maxlength="50" />
+        </div>
+
+        <div class="account-error" id="auth-error"></div>
+
+        <button type="submit" class="btn btn-primary" id="btn-auth-submit" style="width:100%;height:44px">Entrar na conta</button>
+
+        <p style="margin:0;font-size:12px;color:var(--text-muted);text-align:center;line-height:1.45">
+          Ao entrar com o mesmo e-mail e senha em outro telefone, toda alteração feita em um aparelho aparece automaticamente no outro.
+        </p>
+      </form>
+
+      <!-- Logged-in View -->
+      <div id="account-logged-in" class="modal-body" style="display:none">
+        <div class="account-profile">
+          <div class="account-avatar" id="acc-avatar">R</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="acc-name">—</div>
+            <div style="font-size:12.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="acc-email">—</div>
+            <div style="font-size:11.5px;color:var(--accent-text);font-weight:600;margin-top:2px" id="acc-devices">Conectado</div>
+          </div>
+        </div>
+
+        <div class="sync-status-card" id="acc-sync-card">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0">
+            <span class="sync-dot" id="acc-sync-dot"></span>
+            <div>
+              <div style="font-weight:600;font-size:13px" id="acc-sync-title">Conectando...</div>
+              <div style="font-size:11.5px;color:var(--text-muted)" id="acc-sync-detail">Aguardando sincronização</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="btn-sync-now" style="flex:1">
+            <svg id="icon-sync-now" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Sincronizar agora
+          </button>
+        </div>
+
+        <div class="data-card">
+          <div>
+            <div class="data-card-title">Sair desta conta</div>
+            <div class="data-card-sub">Os dados na nuvem continuam salvos para o outro celular.</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-logout">Sair</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-account">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Rename Category / Input Prompt (no native browser prompt!) -->
   <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true">
     <div class="modal modal-sm">
@@ -1444,8 +1634,9 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2.1.0';
-      const APP_BUILD = 4;
+      const APP_VERSION = '2.2.0';
+      const APP_BUILD = 5;
+      const DEFAULT_SYNC_API = 'https://tvstock-sync.rfaael3.workers.dev';
 
       const STORAGE_TVS = 'tvstock_tvs_v2';
       const STORAGE_CATS = 'tvstock_categories_v2';
@@ -1454,6 +1645,10 @@
       const STORAGE_VIEW = 'tvstock_view_v2';
       const STORAGE_UPDATE_SOURCE = 'tvstock_update_source_v1';
       const STORAGE_UPDATE_AUTO = 'tvstock_update_auto_v1';
+      const STORAGE_AUTH = 'tvstock_auth_v1';
+      const STORAGE_SYNC_QUEUE = 'tvstock_sync_queue_v1';
+      const STORAGE_SYNC_REV = 'tvstock_sync_rev_v1';
+      const STORAGE_CLIENT_ID = 'tvstock_client_id_v1';
       const DEFAULT_UPDATE_SOURCE = 'rfaael3/tvstock';
 
       const DEFAULT_CATEGORIES = [
@@ -1480,6 +1675,19 @@
       let activeDetailId = null;
       let filters = { search: '', brand: '', category: '', col: '', hasOs: false, sort: 'updated' };
       let storageFailed = false;
+      let auth = null; // { token, user: { id, email, name } }
+      let syncQueue = [];
+      let syncRev = 0;
+      let clientId = '';
+      let syncWs = null;
+      let syncWsRetry = 0;
+      let syncWsTimer = null;
+      let syncPingTimer = null;
+      let syncPollTimer = null;
+      let syncInFlight = false;
+      let syncStatus = 'off'; // off | online | syncing | pending | error
+      let lastSyncAt = 0;
+      let connectedDevices = 0;
 
       const $ = (id) => document.getElementById(id);
 
@@ -1589,9 +1797,420 @@
         lsSet(STORAGE_HISTORY, JSON.stringify(history.slice(0, 200)));
       }
 
-      function logHistory(type, title, detail) {
-        history.unshift({ id: uid(), type, title, detail, ts: Date.now() });
+      function logHistory(type, title, detail, skipSync = false) {
+        const entry = { id: uid(), type, title, detail, ts: Date.now() };
+        history.unshift(entry);
         if (history.length > 200) history = history.slice(0, 200);
+        if (!skipSync && auth) queueSync({ op: 'add_history', entry });
+        return entry;
+      }
+
+      // --- Cloud Account & Real-Time Multi-Device Sync ---
+      function loadAuthState() {
+        clientId = lsGet(STORAGE_CLIENT_ID);
+        if (!clientId) {
+          clientId = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+          lsSet(STORAGE_CLIENT_ID, clientId);
+        }
+        try {
+          const rawAuth = lsGet(STORAGE_AUTH);
+          const parsed = rawAuth ? JSON.parse(rawAuth) : null;
+          auth = (parsed && parsed.token && parsed.user) ? parsed : null;
+        } catch { auth = null; }
+        try {
+          const rawQ = lsGet(STORAGE_SYNC_QUEUE);
+          syncQueue = rawQ ? JSON.parse(rawQ) : [];
+          if (!Array.isArray(syncQueue)) syncQueue = [];
+        } catch { syncQueue = []; }
+        syncRev = Number(lsGet(STORAGE_SYNC_REV)) || 0;
+      }
+
+      function saveAuthState() {
+        if (auth) lsSet(STORAGE_AUTH, JSON.stringify(auth));
+        else lsDel(STORAGE_AUTH);
+        lsSet(STORAGE_SYNC_QUEUE, JSON.stringify(syncQueue.slice(0, 500)));
+        lsSet(STORAGE_SYNC_REV, String(syncRev));
+      }
+
+      function getDeviceLabel() {
+        const ua = navigator.userAgent || '';
+        if (/Android/i.test(ua)) return 'Celular Android';
+        if (/iPhone|iPad/i.test(ua)) return 'iPhone / iPad';
+        return 'Computador';
+      }
+
+      function queueSync(op, flushNow = true) {
+        if (!auth) return;
+        syncQueue.push(op);
+        if (syncQueue.length > 500) syncQueue = syncQueue.slice(-500);
+        saveAuthState();
+        updateSyncUI('pending');
+        if (flushNow) flushSyncQueue();
+      }
+
+      function updateSyncUI(status) {
+        if (status) syncStatus = status;
+        const pend = syncQueue.length;
+        const effective = !auth ? 'off' : (syncInFlight ? 'syncing' : (pend > 0 ? 'pending' : syncStatus));
+
+        const dotClass = effective === 'off' ? 'sync-dot' : `sync-dot ${effective}`;
+        ['desktop-sync-dot', 'mobile-sync-dot', 'data-sync-dot', 'acc-sync-dot'].forEach(id => {
+          const el = $(id);
+          if (el) el.className = dotClass;
+        });
+
+        const shortLabel = !auth ? 'Entrar'
+          : effective === 'syncing' ? 'Sincronizando'
+          : effective === 'pending' ? `${pend} pendente${pend > 1 ? 's' : ''}`
+          : effective === 'online' ? 'Online'
+          : 'Offline';
+
+        if ($('desktop-sync-label')) {
+          $('desktop-sync-label').textContent = auth ? (auth.user.name?.split(' ')[0] || shortLabel) : 'Conta';
+        }
+        if ($('mobile-sync-label')) {
+          $('mobile-sync-label').textContent = shortLabel;
+        }
+        if ($('data-sync-sub')) {
+          $('data-sync-sub').textContent = auth
+            ? `${auth.user.email} · ${effective === 'online' ? 'Sincronizado ao vivo' : shortLabel}`
+            : 'Entre com a mesma conta em 2 celulares para sincronizar ao vivo.';
+        }
+
+        // Inside account modal
+        const loggedIn = Boolean(auth);
+        $('form-account').style.display = loggedIn ? 'none' : 'flex';
+        $('account-logged-in').style.display = loggedIn ? 'flex' : 'none';
+        if (loggedIn) {
+          const displayName = auth.user.name || auth.user.email.split('@')[0];
+          $('acc-avatar').textContent = (displayName[0] || 'U').toUpperCase();
+          $('acc-name').textContent = displayName;
+          $('acc-email').textContent = auth.user.email;
+          $('acc-devices').textContent = connectedDevices > 0
+            ? `${connectedDevices} ${connectedDevices === 1 ? 'aparelho conectado' : 'aparelhos conectados'}`
+            : 'Conta conectada';
+
+          const card = $('acc-sync-card');
+          card.className = 'sync-status-card' + (effective === 'online' ? ' online' : effective === 'pending' ? ' pending' : effective === 'error' ? ' error' : '');
+          $('acc-sync-title').textContent =
+            effective === 'online' ? 'Sincronizado em tempo real'
+            : effective === 'syncing' ? 'Sincronizando...'
+            : effective === 'pending' ? `${pend} alteração(ões) aguardando envio`
+            : effective === 'error' ? 'Sem conexão com o servidor'
+            : 'Conectando...';
+          $('acc-sync-detail').textContent = lastSyncAt
+            ? `Última sincronização: ${fmtDate(lastSyncAt)}`
+            : 'Pronto para sincronizar com o outro telefone.';
+        }
+      }
+
+      async function apiFetch(path, options = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        if (auth?.token) headers.Authorization = `Bearer ${auth.token}`;
+        const res = await fetch(DEFAULT_SYNC_API + path, { ...options, headers });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          const err = new Error(data.error || `Erro HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function applyServerState(state, showToastMsg = false) {
+        if (!state || !Array.isArray(state.tvs)) return;
+        const prevCount = tvs.length;
+        const prevRev = syncRev;
+
+        tvs = state.tvs;
+        if (Array.isArray(state.categories) && state.categories.length) {
+          categories = state.categories;
+        }
+        if (Array.isArray(state.history)) {
+          history = state.history;
+        }
+        syncRev = Number(state.rev) || syncRev;
+        lastSyncAt = Date.now();
+        saveData();
+        saveAuthState();
+        renderAll();
+        if ($('modal-categories').classList.contains('open')) renderCategoriesList();
+        if (activeDetailId && $('modal-detail').classList.contains('open')) {
+          if (tvs.some(x => x.id === activeDetailId)) openDetailModal(activeDetailId);
+          else closeModal('modal-detail');
+        }
+        if (showToastMsg && prevRev > 0 && state.rev > prevRev) {
+          const diff = tvs.length !== prevCount ? 'Estoque atualizado' : 'Alteração recebida';
+          toast(`${diff} do outro aparelho`);
+        }
+      }
+
+      async function flushSyncQueue() {
+        if (!auth || syncInFlight || !syncQueue.length) return;
+        syncInFlight = true;
+        updateSyncUI('syncing');
+        const batch = syncQueue.slice(0, 100);
+        try {
+          const state = await apiFetch('/api/sync/op', {
+            method: 'POST',
+            body: JSON.stringify({ clientId, ops: batch })
+          });
+          syncQueue = syncQueue.slice(batch.length);
+          applyServerState(state, false);
+          syncStatus = 'online';
+        } catch (err) {
+          if (err.status === 401) {
+            handleSessionExpired();
+          } else {
+            syncStatus = 'pending';
+          }
+        } finally {
+          syncInFlight = false;
+          saveAuthState();
+          updateSyncUI();
+          if (auth && syncQueue.length && syncStatus === 'online') {
+            setTimeout(flushSyncQueue, 200);
+          }
+        }
+      }
+
+      async function pullSyncState(showToastMsg = false) {
+        if (!auth || syncInFlight) return;
+        if (syncQueue.length) {
+          await flushSyncQueue();
+          return;
+        }
+        syncInFlight = true;
+        updateSyncUI('syncing');
+        try {
+          const state = await apiFetch('/api/sync/state');
+          const changed = (Number(state.rev) || 0) !== syncRev || !lastSyncAt;
+          if (changed) {
+            applyServerState(state, showToastMsg);
+          } else {
+            lastSyncAt = Date.now();
+          }
+          syncStatus = 'online';
+        } catch (err) {
+          if (err.status === 401) handleSessionExpired();
+          else syncStatus = 'error';
+        } finally {
+          syncInFlight = false;
+          updateSyncUI();
+        }
+      }
+
+      async function refreshAccountInfo() {
+        if (!auth) return;
+        try {
+          const me = await apiFetch('/api/auth/me');
+          auth.user = me.user;
+          connectedDevices = Number(me.devices) || 1;
+          saveAuthState();
+          updateSyncUI();
+        } catch (err) {
+          if (err.status === 401) handleSessionExpired();
+        }
+      }
+
+      function handleSessionExpired() {
+        stopSync();
+        auth = null;
+        syncQueue = [];
+        connectedDevices = 0;
+        saveAuthState();
+        updateSyncUI('off');
+        toast('Sessão expirada. Entre na conta novamente.');
+      }
+
+      function connectSyncWS() {
+        if (!auth || syncWs) return;
+        const wsUrl = DEFAULT_SYNC_API.replace(/^http/, 'ws') + '/api/ws?token=' + encodeURIComponent(auth.token);
+        try {
+          const ws = new WebSocket(wsUrl);
+          syncWs = ws;
+          ws.onopen = () => {
+            syncWsRetry = 0;
+            syncStatus = syncQueue.length ? 'pending' : 'online';
+            updateSyncUI();
+            if (syncPingTimer) clearInterval(syncPingTimer);
+            syncPingTimer = setInterval(() => {
+              if (syncWs && syncWs.readyState === WebSocket.OPEN) {
+                try { syncWs.send('ping'); } catch {}
+              }
+            }, 25000);
+          };
+          ws.onmessage = (ev) => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg.type === 'sync' && msg.clientId !== clientId) {
+                if ((Number(msg.rev) || 0) !== syncRev) pullSyncState(true);
+              } else if ((msg.type === 'hello' || msg.type === 'pong') && (Number(msg.rev) || 0) > syncRev) {
+                pullSyncState(false);
+              }
+            } catch {}
+          };
+          ws.onclose = () => {
+            if (syncWs === ws) syncWs = null;
+            if (syncPingTimer) { clearInterval(syncPingTimer); syncPingTimer = null; }
+            if (!auth) return;
+            syncWsRetry = Math.min(syncWsRetry + 1, 5);
+            const delay = Math.min(15000, 1000 * Math.pow(2, syncWsRetry));
+            if (syncWsTimer) clearTimeout(syncWsTimer);
+            syncWsTimer = setTimeout(connectSyncWS, delay);
+          };
+          ws.onerror = () => { try { ws.close(); } catch {} };
+        } catch {
+          syncWs = null;
+        }
+      }
+
+      function startSync() {
+        if (!auth) return;
+        updateSyncUI('syncing');
+        connectSyncWS();
+        refreshAccountInfo();
+        if (syncQueue.length) flushSyncQueue();
+        else pullSyncState(false);
+        if (syncPollTimer) clearInterval(syncPollTimer);
+        syncPollTimer = setInterval(() => {
+          if (!auth || document.hidden) return;
+          if (!syncWs || syncWs.readyState !== WebSocket.OPEN) {
+            pullSyncState(true);
+            connectSyncWS();
+          }
+        }, 20000);
+      }
+
+      function stopSync() {
+        if (syncWsTimer) { clearTimeout(syncWsTimer); syncWsTimer = null; }
+        if (syncPingTimer) { clearInterval(syncPingTimer); syncPingTimer = null; }
+        if (syncPollTimer) { clearInterval(syncPollTimer); syncPollTimer = null; }
+        if (syncWs) {
+          const w = syncWs;
+          syncWs = null;
+          try { w.onclose = null; w.close(); } catch {}
+        }
+      }
+
+      function setAuthMode(mode) {
+        $('auth-mode').value = mode;
+        document.querySelectorAll('[data-auth-mode]').forEach(b => b.classList.toggle('active', b.dataset.authMode === mode));
+        $('auth-name-wrap').style.display = mode === 'register' ? 'flex' : 'none';
+        $('auth-password').setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
+        $('btn-auth-submit').textContent = mode === 'register' ? 'Criar conta e sincronizar' : 'Entrar na conta';
+        $('auth-error').classList.remove('show');
+      }
+
+      async function handleAuthSubmit(e) {
+        e.preventDefault();
+        const mode = $('auth-mode').value;
+        const email = $('auth-email').value.trim().toLowerCase();
+        const password = $('auth-password').value;
+        const name = $('auth-name').value.trim();
+        const deviceName = $('auth-device').value.trim() || getDeviceLabel();
+        const errEl = $('auth-error');
+        errEl.classList.remove('show');
+
+        if (!email || !password) {
+          errEl.textContent = 'Informe seu e-mail e senha.';
+          errEl.classList.add('show');
+          return;
+        }
+        if (mode === 'register' && password.length < 6) {
+          errEl.textContent = 'A senha deve ter pelo menos 6 caracteres.';
+          errEl.classList.add('show');
+          return;
+        }
+
+        const btn = $('btn-auth-submit');
+        btn.disabled = true;
+        btn.textContent = mode === 'register' ? 'Criando conta...' : 'Entrando...';
+
+        try {
+          const path = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
+          const res = await apiFetch(path, {
+            method: 'POST',
+            body: JSON.stringify({ email, password, name, deviceName })
+          });
+          auth = { token: res.token, user: res.user };
+          syncQueue = [];
+          syncRev = 0;
+          saveAuthState();
+
+          const localTvs = clone(tvs);
+          const localCats = clone(categories);
+          const localHist = clone(history);
+
+          if (mode === 'register') {
+            // Upload existing local TVs & categories to the new account
+            const state = await apiFetch('/api/sync/op', {
+              method: 'POST',
+              body: JSON.stringify({
+                clientId,
+                ops: [{ op: 'bulk_merge', tvs: localTvs, categories: localCats, history: localHist }]
+              })
+            });
+            applyServerState(state, false);
+            toast('Conta criada e sincronizada!');
+          } else {
+            const remote = await apiFetch('/api/sync/state');
+            if (localTvs.length === 0) {
+              if (!remote.categories || !remote.categories.length) {
+                const state = await apiFetch('/api/sync/op', {
+                  method: 'POST',
+                  body: JSON.stringify({ clientId, ops: [{ op: 'bulk_merge', categories: localCats }] })
+                });
+                applyServerState(state, false);
+              } else {
+                applyServerState(remote, false);
+              }
+              toast(`Conectado! ${remote.tvs.length} TV(s) carregada(s).`);
+            } else if (!remote.tvs || remote.tvs.length === 0) {
+              const state = await apiFetch('/api/sync/op', {
+                method: 'POST',
+                body: JSON.stringify({
+                  clientId,
+                  ops: [{ op: 'bulk_merge', tvs: localTvs, categories: localCats, history: localHist }]
+                })
+              });
+              applyServerState(state, false);
+              toast(`Conectado! Suas ${localTvs.length} TVs foram enviadas.`);
+            } else {
+              const merge = await confirmDialog(
+                'Mesclar TVs?',
+                `Este celular tem ${localTvs.length} TV(s) e sua conta tem ${remote.tvs.length} TV(s). Deseja juntar todas na conta? (Cancelar usa apenas as da conta.)`,
+                'Mesclar todas',
+                false
+              );
+              if (merge) {
+                const state = await apiFetch('/api/sync/op', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    clientId,
+                    ops: [{ op: 'bulk_merge', tvs: localTvs, categories: localCats, history: localHist }]
+                  })
+                });
+                applyServerState(state, false);
+                toast('TVs mescladas e sincronizadas!');
+              } else {
+                applyServerState(remote, false);
+                toast('Dados da conta carregados!');
+              }
+            }
+          }
+
+          $('auth-password').value = '';
+          startSync();
+          updateSyncUI('online');
+        } catch (err) {
+          errEl.textContent = err.message || 'Não foi possível conectar. Tente novamente.';
+          errEl.classList.add('show');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = $('auth-mode').value === 'register' ? 'Criar conta e sincronizar' : 'Entrar na conta';
+        }
       }
 
       // Theme
@@ -2060,6 +2679,7 @@
         }
         categories.push(name);
         logHistory('info', 'Categoria criada', `Nova categoria: "${name}"`);
+        if (auth) queueSync({ op: 'add_cat', name, updatedAt: Date.now() });
         saveData();
         populateOptions();
         renderCategoriesList();
@@ -2174,11 +2794,14 @@
         const idx = tvs.findIndex(x => x.id === id);
         tvs = tvs.filter(x => x.id !== id);
         logHistory('del', `${t.brand} ${t.model}`, `Excluída · ${formatPos(t.col, t.row)}${t.osNumber ? ' · O.S. ' + t.osNumber : ''}`);
+        if (auth) queueSync({ op: 'delete_tv', id, updatedAt: Date.now() });
         saveData();
         closeModal('modal-detail');
         renderAll();
         toast(`"${t.model}" excluída.`, () => {
-          tvs.splice(idx, 0, t);
+          const restored = { ...t, updatedAt: Date.now() };
+          tvs.splice(idx, 0, restored);
+          if (auth) queueSync({ op: 'upsert_tv', tv: restored });
           saveData();
           renderAll();
         });
@@ -2257,6 +2880,7 @@
           const cNotes = col('obs', 'defeito', 'nota');
 
           let added = 0;
+          const importedTvs = [];
           for (let i = 1; i < lines.length; i++) {
             const p = parseCSVLine(lines[i], sep);
             const brand = (p[cBrand >= 0 ? cBrand : 0] || '').trim();
@@ -2265,7 +2889,7 @@
             const cat = (cCat >= 0 && p[cCat]?.trim()) ? p[cCat].trim() : (categories[0] || 'Outros');
             if (!categories.some(c => norm(c) === norm(cat))) categories.push(cat);
             const now = Date.now();
-            tvs.unshift({
+            const newTv = {
               id: uid(),
               brand: brand || 'Sem marca',
               model: model || 'SEM MODELO',
@@ -2276,11 +2900,14 @@
               row: cRow >= 0 ? cleanRow(p[cRow]) : '',
               notes: cNotes >= 0 ? (p[cNotes] || '').trim() : '',
               createdAt: now, updatedAt: now
-            });
+            };
+            tvs.unshift(newTv);
+            importedTvs.push(newTv);
             added++;
           }
           if (added > 0) {
             logHistory('add', 'Importação CSV', `${added} TVs adicionadas de "${file.name}"`);
+            if (auth) queueSync({ op: 'bulk_merge', tvs: importedTvs, categories });
             saveData(); closeModal('modal-data'); renderAll();
             toast(`${added} TVs importadas!`);
           } else toast('Nenhuma TV válida encontrada no CSV.');
@@ -2305,6 +2932,7 @@
             if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
             if (Array.isArray(data.history)) history = data.history;
             resetFiltersUI();
+            if (auth) queueSync({ op: 'replace_all', tvs, categories, history, updatedAt: Date.now() });
             saveData(); closeModal('modal-data'); renderAll();
             toast('Backup restaurado!');
           } catch { toast('Arquivo JSON inválido.'); }
@@ -2530,6 +3158,7 @@
           const copy = { ...clone(t), id: uid(), serial: '', osNumber: '', createdAt: now, updatedAt: now };
           tvs.unshift(copy);
           logHistory('add', `${copy.brand} ${copy.model}`, `TV duplicada · ${formatPos(copy.col, copy.row)}`);
+          if (auth) queueSync({ op: 'upsert_tv', tv: copy });
           saveData(); closeModal('modal-detail'); renderAll(); openTVModal(copy);
           toast('TV duplicada! Informe a nova série/O.S.');
         });
@@ -2566,6 +3195,7 @@
             tvs.forEach(t => { if (t.category === oldName) t.category = next; });
             if (filters.category === oldName) filters.category = next;
             logHistory('info', 'Categoria renomeada', `"${oldName}" → "${next}"`);
+            if (auth) queueSync({ op: 'rename_cat', oldName, newName: next, updatedAt: Date.now() });
             saveData(); renderCategoriesList(); renderAll();
             toast('Categoria renomeada!');
             return;
@@ -2585,6 +3215,7 @@
             if (count > 0) tvs.forEach(t => { if (t.category === cat) t.category = fallback; });
             if (filters.category === cat) filters.category = '';
             logHistory('del', 'Categoria excluída', `"${cat}"${count ? ` · TVs movidas para "${fallback}"` : ''}`);
+            if (auth) queueSync({ op: 'delete_cat', name: cat, fallback, updatedAt: Date.now() });
             saveData(); renderCategoriesList(); renderAll();
             toast('Categoria excluída.');
           }
@@ -2624,16 +3255,20 @@
               const old = tvs[idx];
               const oldPos = formatPos(old.col, old.row);
               const newPos = formatPos(data.col, data.row);
-              tvs[idx] = { ...old, ...data };
+              const updatedTv = { ...old, ...data };
+              tvs[idx] = updatedTv;
               const detail = oldPos !== newPos
                 ? `Movida: ${oldPos} → ${newPos}`
                 : `Editada · ${newPos}${data.osNumber ? ' · O.S. ' + data.osNumber : ''}`;
               logHistory('move', `${data.brand} ${data.model}`, detail);
+              if (auth) queueSync({ op: 'upsert_tv', tv: updatedTv });
               toast('TV atualizada!');
             }
           } else {
-            tvs.unshift({ id: uid(), createdAt: now, ...data });
+            const createdTv = { id: uid(), createdAt: now, ...data };
+            tvs.unshift(createdTv);
             logHistory('add', `${data.brand} ${data.model}`, `${formatPos(data.col, data.row)}${data.osNumber ? ' · O.S. ' + data.osNumber : ''}`);
+            if (auth) queueSync({ op: 'upsert_tv', tv: createdTv });
             toast('TV cadastrada!');
           }
 
@@ -2648,7 +3283,9 @@
           if (!history.length) return;
           const ok = await confirmDialog('Limpar histórico?', 'Deseja apagar todos os registros do histórico? As TVs serão mantidas.', 'Limpar');
           if (!ok) return;
-          history = []; saveData(); renderHistory(); toast('Histórico limpo.');
+          history = [];
+          if (auth) queueSync({ op: 'clear_history' });
+          saveData(); renderHistory(); toast('Histórico limpo.');
         });
 
         // Data / Export / Import / CLEAR ALL
@@ -2668,11 +3305,75 @@
           history = [];
           activeDetailId = null;
           resetFiltersUI();
+          if (auth) queueSync({ op: 'clear_all', updatedAt: Date.now() });
           saveData();
           closeModal('modal-data');
           renderAll();
           switchTab('tvs');
           toast('Tudo zerado com sucesso!');
+        });
+
+        // Account & Sync events
+        const openAccount = () => {
+          if (!$('auth-device').value) $('auth-device').value = getDeviceLabel();
+          updateSyncUI();
+          openModal('modal-account');
+          if (auth) refreshAccountInfo();
+        };
+        $('btn-open-account').addEventListener('click', openAccount);
+        $('btn-mobile-account').addEventListener('click', openAccount);
+        $('btn-account-from-data').addEventListener('click', () => { closeModal('modal-data'); openAccount(); });
+
+        document.querySelectorAll('[data-auth-mode]').forEach(btn => {
+          btn.addEventListener('click', () => setAuthMode(btn.dataset.authMode));
+        });
+        $('btn-toggle-pw').addEventListener('click', () => {
+          const inp = $('auth-password');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+        $('form-account').addEventListener('submit', handleAuthSubmit);
+
+        $('btn-sync-now').addEventListener('click', async () => {
+          const ic = $('icon-sync-now');
+          ic.classList.add('spin');
+          await pullSyncState(false);
+          await refreshAccountInfo();
+          ic.classList.remove('spin');
+          if (syncStatus === 'online') toast('Sincronizado!');
+          else if (syncStatus === 'error') toast('Sem conexão com o servidor.');
+        });
+
+        $('btn-logout').addEventListener('click', async () => {
+          const ok = await confirmDialog(
+            'Sair da conta?',
+            'Este aparelho deixará de sincronizar automaticamente. Seus dados na nuvem continuarão salvos.',
+            'Sair',
+            true
+          );
+          if (!ok) return;
+          try { if (auth?.token) await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
+          stopSync();
+          auth = null;
+          syncQueue = [];
+          connectedDevices = 0;
+          saveAuthState();
+          updateSyncUI('off');
+          toast('Você saiu da conta.');
+        });
+
+        window.addEventListener('online', () => {
+          if (auth) {
+            flushSyncQueue();
+            pullSyncState(true);
+            connectSyncWS();
+          }
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && auth) {
+            if (syncQueue.length) flushSyncQueue();
+            else pullSyncState(true);
+            if (!syncWs || syncWs.readyState !== WebSocket.OPEN) connectSyncWS();
+          }
         });
 
         // Updates
@@ -2703,9 +3404,12 @@
       // Init
       initTheme();
       loadData();
+      loadAuthState();
       bindEvents();
       initUpdatesUI();
+      updateSyncUI();
       renderAll();
+      if (auth) startSync();
       if (lsGet(STORAGE_UPDATE_AUTO) === '1') {
         setTimeout(() => checkForUpdates(true), 2200);
       }
