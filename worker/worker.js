@@ -11,6 +11,16 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB
 const SESSION_TTL_MS = 180 * 24 * 60 * 60 * 1000; // 180 dias
 const PBKDF2_ITERATIONS = 100000;
 const MAX_HISTORY = 200;
+const DEFAULT_STORE_NAME = "Minha Loja";
+const DEFAULT_CATEGORIES = [
+  "Smart TV",
+  "LED",
+  "OLED / QLED",
+  "LCD",
+  "Plasma",
+  "Para Retirada de Peças",
+  "Outros",
+];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -94,16 +104,11 @@ async function verifyPassword(password, saltHex, expectedHashHex) {
 
 async function readJsonLimited(request) {
   const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > MAX_BODY_BYTES) {
-    throw new Error("BODY_TOO_LARGE");
-  }
+  if (contentLength > MAX_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
   const buf = await request.arrayBuffer();
-  if (buf.byteLength > MAX_BODY_BYTES) {
-    throw new Error("BODY_TOO_LARGE");
-  }
+  if (buf.byteLength > MAX_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
   const text = new TextDecoder().decode(buf);
-  if (!text) return {};
-  return JSON.parse(text);
+  return text ? JSON.parse(text) : {};
 }
 
 function extractToken(request, url) {
@@ -129,9 +134,7 @@ async function authenticate(request, url, env) {
   )
     .bind(tokenHash)
     .first();
-  if (!row || Number(row.expires_at) < now) {
-    return null;
-  }
+  if (!row || Number(row.expires_at) < now) return null;
   return {
     tokenHash,
     user: { id: row.user_id, email: row.email, name: row.name || "" },
@@ -158,6 +161,179 @@ function validateEmail(email) {
     return null;
   }
   return e;
+}
+
+function validateStoreName(raw) {
+  const name = (raw || "").toString().trim().slice(0, 60);
+  return name.length >= 1 ? name : null;
+}
+
+// --- Stores, Membership & Invites ---
+
+async function ensureDefaultStore(env, user) {
+  const existing = await env.DB.prepare(
+    `SELECT s.id FROM stores s
+     JOIN store_members m ON m.store_id = s.id
+     WHERE m.user_id = ?1 AND m.role = 'owner' AND s.deleted = 0
+     LIMIT 1`
+  )
+    .bind(user.id)
+    .first();
+  if (existing) return existing.id;
+
+  const now = Date.now();
+  // Use user.id as first default store ID so any legacy v2.2 data in AccountRoom(user.id) stays intact!
+  const storeId = user.id;
+  const storeRow = await env.DB.prepare("SELECT id, deleted FROM stores WHERE id = ?1")
+    .bind(storeId)
+    .first();
+
+  if (storeRow) {
+    if (Number(storeRow.deleted) === 1) {
+      await env.DB.prepare("UPDATE stores SET deleted = 0, name = ?2, updated_at = ?3 WHERE id = ?1")
+        .bind(storeId, DEFAULT_STORE_NAME, now)
+        .run();
+    }
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO stores (id, name, owner_id, created_at, updated_at, deleted) VALUES (?1, ?2, ?3, ?4, ?5, 0)"
+    )
+      .bind(storeId, DEFAULT_STORE_NAME, user.id, now, now)
+      .run();
+  }
+
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO store_members (store_id, user_id, email, role, added_at, added_by)
+     VALUES (?1, ?2, ?3, 'owner', ?4, ?2)`
+  )
+    .bind(storeId, user.id, user.email, now)
+    .run();
+
+  return storeId;
+}
+
+async function claimPendingInvites(env, user) {
+  const email = (user.email || "").toLowerCase();
+  if (!email) return;
+  const invites = await env.DB.prepare(
+    `SELECT i.id, i.store_id, i.role, i.invited_by
+     FROM store_invites i
+     JOIN stores s ON s.id = i.store_id
+     WHERE lower(i.email) = ?1 AND s.deleted = 0`
+  )
+    .bind(email)
+    .all();
+  const rows = invites.results || [];
+  if (!rows.length) return;
+  const now = Date.now();
+  for (const inv of rows) {
+    await env.DB.prepare(
+      `INSERT INTO store_members (store_id, user_id, email, role, added_at, added_by)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+       ON CONFLICT(store_id, user_id) DO NOTHING`
+    )
+      .bind(inv.store_id, user.id, email, inv.role, now, inv.invited_by)
+      .run();
+    await env.DB.prepare("DELETE FROM store_invites WHERE id = ?1")
+      .bind(inv.id)
+      .run();
+  }
+}
+
+async function listUserStores(env, user) {
+  await ensureDefaultStore(env, user);
+  await claimPendingInvites(env, user);
+  const res = await env.DB.prepare(
+    `SELECT
+       s.id,
+       s.name,
+       s.owner_id,
+       s.created_at,
+       s.updated_at,
+       m.role,
+       u.email AS owner_email,
+       u.name AS owner_name,
+       (SELECT COUNT(*) FROM store_members sm WHERE sm.store_id = s.id) AS member_count,
+       (SELECT COUNT(*) FROM store_invites si WHERE si.store_id = s.id) AS invite_count
+     FROM store_members m
+     JOIN stores s ON s.id = m.store_id
+     JOIN users u ON u.id = s.owner_id
+     WHERE m.user_id = ?1 AND s.deleted = 0
+     ORDER BY CASE WHEN m.role = 'owner' THEN 0 ELSE 1 END, s.created_at ASC`
+  )
+    .bind(user.id)
+    .all();
+
+  return (res.results || []).map((r) => ({
+    id: r.id,
+    name: r.name,
+    ownerId: r.owner_id,
+    ownerEmail: r.owner_email,
+    ownerName: r.owner_name || "",
+    role: r.role,
+    isShared: Number(r.member_count) > 1 || Number(r.invite_count) > 0,
+    memberCount: Number(r.member_count) || 1,
+    inviteCount: Number(r.invite_count) || 0,
+    createdAt: Number(r.created_at) || 0,
+    updatedAt: Number(r.updated_at) || 0,
+  }));
+}
+
+async function getStoreAccess(env, userId, storeId) {
+  if (!storeId || !userId) return null;
+  const row = await env.DB.prepare(
+    `SELECT s.id, s.name, s.owner_id, m.role
+     FROM store_members m
+     JOIN stores s ON s.id = m.store_id
+     WHERE m.store_id = ?1 AND m.user_id = ?2 AND s.deleted = 0`
+  )
+    .bind(storeId, userId)
+    .first();
+  if (!row) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    ownerId: row.owner_id,
+    role: row.role,
+  };
+}
+
+async function getStoreMembersAndInvites(env, storeId, includeInvites) {
+  const memRes = await env.DB.prepare(
+    `SELECT m.user_id, m.email, m.role, m.added_at, u.name
+     FROM store_members m
+     LEFT JOIN users u ON u.id = m.user_id
+     WHERE m.store_id = ?1
+     ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'editor' THEN 1 ELSE 2 END, m.added_at ASC`
+  )
+    .bind(storeId)
+    .all();
+  const members = (memRes.results || []).map((r) => ({
+    userId: r.user_id,
+    email: r.email,
+    name: r.name || "",
+    role: r.role,
+    addedAt: Number(r.added_at) || 0,
+  }));
+
+  let invites = [];
+  if (includeInvites) {
+    const invRes = await env.DB.prepare(
+      `SELECT id, email, role, created_at
+       FROM store_invites
+       WHERE store_id = ?1
+       ORDER BY created_at DESC`
+    )
+      .bind(storeId)
+      .all();
+    invites = (invRes.results || []).map((r) => ({
+      id: r.id,
+      email: r.email,
+      role: r.role,
+      createdAt: Number(r.created_at) || 0,
+    }));
+  }
+  return { members, invites };
 }
 
 export class AccountRoom extends DurableObject {
@@ -245,6 +421,24 @@ export class AccountRoom extends DurableObject {
     }
   }
 
+  async notify(payload) {
+    this.broadcast(payload);
+    return { ok: true };
+  }
+
+  async seedDefaults() {
+    const count = this.ctx.storage.sql
+      .exec("SELECT COUNT(*) as c FROM categories")
+      .toArray()[0]?.c;
+    if (Number(count) > 0) return { ok: true, seeded: false };
+    const now = Date.now();
+    for (const name of DEFAULT_CATEGORIES) {
+      this.applyOp({ op: "add_cat", name, updatedAt: now });
+    }
+    this.bumpRev();
+    return { ok: true, seeded: true };
+  }
+
   applyOp(op) {
     const sql = this.ctx.storage.sql;
     const now = Date.now();
@@ -258,9 +452,7 @@ export class AccountRoom extends DurableObject {
         const existing = sql
           .exec("SELECT updated_at FROM tvs WHERE id = ?", tv.id)
           .toArray()[0];
-        if (existing && Number(existing.updated_at) > ts) {
-          return false; // Mantém edição mais recente (last-write-wins)
-        }
+        if (existing && Number(existing.updated_at) > ts) return false;
         const cleanTv = {
           id: tv.id,
           brand: (tv.brand || "").toString().slice(0, 80),
@@ -461,9 +653,7 @@ export class AccountRoom extends DurableObject {
         sql.exec("DELETE FROM categories");
         sql.exec("DELETE FROM history");
         if (Array.isArray(op.categories)) {
-          for (const c of op.categories) {
-            this.applyOp({ op: "add_cat", name: c, updatedAt: ts });
-          }
+          for (const c of op.categories) this.applyOp({ op: "add_cat", name: c, updatedAt: ts });
         }
         if (Array.isArray(op.tvs)) {
           for (const tv of op.tvs) {
@@ -487,7 +677,7 @@ export class AccountRoom extends DurableObject {
     return this.snapshot();
   }
 
-  async applyOps(ops, clientId = "") {
+  async applyOps(ops, clientId = "", storeId = "") {
     let changed = false;
     const list = Array.isArray(ops) ? ops : [ops];
     for (const op of list) {
@@ -495,7 +685,12 @@ export class AccountRoom extends DurableObject {
     }
     const rev = changed ? this.bumpRev() : this.getRev();
     if (changed) {
-      this.broadcast({ type: "sync", rev, clientId: (clientId || "").toString().slice(0, 40) });
+      this.broadcast({
+        type: "sync",
+        storeId: (storeId || "").toString().slice(0, 80),
+        rev,
+        clientId: (clientId || "").toString().slice(0, 40),
+      });
     }
     return this.snapshot();
   }
@@ -522,17 +717,15 @@ export class AccountRoom extends DurableObject {
   }
 
   async webSocketClose(ws) {
-    try {
-      ws.close();
-    } catch {}
+    try { ws.close(); } catch {}
   }
 
   async webSocketError(ws) {
-    try {
-      ws.close();
-    } catch {}
+    try { ws.close(); } catch {}
   }
 }
+
+const OWNER_ONLY_OPS = new Set(["clear_all", "clear_history", "replace_all"]);
 
 export default {
   async fetch(request, env, ctx) {
@@ -544,9 +737,8 @@ export default {
     }
 
     try {
-      // Health check
       if (pathname === "/" || pathname === "/health") {
-        return json({ ok: true, service: "tvstock-sync", ts: Date.now() });
+        return json({ ok: true, service: "tvstock-sync", version: "2.3.0", ts: Date.now() });
       }
 
       // --- AUTH ---
@@ -555,13 +747,10 @@ export default {
         const email = validateEmail(body.email);
         const password = (body.password || "").toString();
         const name = (body.name || "").toString().trim().slice(0, 80);
+        const initialStoreName = validateStoreName(body.storeName) || DEFAULT_STORE_NAME;
 
-        if (!email) {
-          return json({ error: "Informe um e-mail válido." }, 400);
-        }
-        if (password.length < 6) {
-          return json({ error: "A senha deve ter pelo menos 6 caracteres." }, 400);
-        }
+        if (!email) return json({ error: "Informe um e-mail válido." }, 400);
+        if (password.length < 6) return json({ error: "A senha deve ter pelo menos 6 caracteres." }, 400);
 
         const existing = await env.DB.prepare("SELECT id FROM users WHERE email = ?1")
           .bind(email)
@@ -582,49 +771,54 @@ export default {
           .bind(userId, email, name, passwordHash, salt, now)
           .run();
 
+        // Create default store for the new account (id = userId)
+        await env.DB.prepare(
+          "INSERT INTO stores (id, name, owner_id, created_at, updated_at, deleted) VALUES (?1, ?2, ?3, ?4, ?5, 0)"
+        )
+          .bind(userId, initialStoreName, userId, now, now)
+          .run();
+        await env.DB.prepare(
+          `INSERT INTO store_members (store_id, user_id, email, role, added_at, added_by)
+           VALUES (?1, ?2, ?3, 'owner', ?4, ?2)`
+        )
+          .bind(userId, userId, email, now)
+          .run();
+
+        const user = { id: userId, email, name };
+        const stores = await listUserStores(env, user);
         const token = await createSession(env, userId, body.deviceName);
         console.log(JSON.stringify({ event: "register", userId }));
-        return json({ token, user: { id: userId, email, name } }, 201);
+        return json({ token, user, stores }, 201);
       }
 
       if (pathname === "/api/auth/login" && request.method === "POST") {
         const body = await readJsonLimited(request);
         const email = validateEmail(body.email);
         const password = (body.password || "").toString();
-
-        if (!email || !password) {
-          return json({ error: "Informe e-mail e senha." }, 400);
-        }
+        if (!email || !password) return json({ error: "Informe e-mail e senha." }, 400);
 
         const row = await env.DB.prepare(
           "SELECT id, email, name, password_hash, salt FROM users WHERE email = ?1"
         )
           .bind(email)
           .first();
-        if (!row) {
-          return json({ error: "E-mail ou senha incorretos." }, 401);
-        }
+        if (!row) return json({ error: "E-mail ou senha incorretos." }, 401);
 
         const ok = await verifyPassword(password, row.salt, row.password_hash);
-        if (!ok) {
-          return json({ error: "E-mail ou senha incorretos." }, 401);
-        }
+        if (!ok) return json({ error: "E-mail ou senha incorretos." }, 401);
 
+        const user = { id: row.id, email: row.email, name: row.name || "" };
+        const stores = await listUserStores(env, user);
         const token = await createSession(env, row.id, body.deviceName);
-        // Clean expired sessions opportunistically
         ctx.waitUntil(
           env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?1")
             .bind(Date.now())
             .run()
         );
         console.log(JSON.stringify({ event: "login", userId: row.id }));
-        return json({
-          token,
-          user: { id: row.id, email: row.email, name: row.name || "" },
-        });
+        return json({ token, user, stores });
       }
 
-      // All endpoints below require authentication
       if (pathname === "/api/auth/logout" && request.method === "POST") {
         const session = await authenticate(request, url, env);
         if (session) {
@@ -638,44 +832,286 @@ export default {
       if (pathname === "/api/auth/me" && request.method === "GET") {
         const session = await authenticate(request, url, env);
         if (!session) return json({ error: "Sessão expirada. Entre novamente." }, 401);
-        const countRow = await env.DB.prepare(
-          "SELECT COUNT(*) as total FROM sessions WHERE user_id = ?1 AND expires_at > ?2"
-        )
-          .bind(session.user.id, Date.now())
-          .first();
+        const [countRow, stores] = await Promise.all([
+          env.DB.prepare(
+            "SELECT COUNT(*) as total FROM sessions WHERE user_id = ?1 AND expires_at > ?2"
+          )
+            .bind(session.user.id, Date.now())
+            .first(),
+          listUserStores(env, session.user),
+        ]);
         return json({
           user: session.user,
           devices: Number(countRow?.total) || 1,
+          stores,
         });
       }
 
-      // --- SYNC ---
+      // --- STORES (LOJAS / EMPRESAS) ---
+      if (pathname === "/api/stores" && request.method === "GET") {
+        const session = await authenticate(request, url, env);
+        if (!session) return json({ error: "Sessão expirada. Entre novamente." }, 401);
+        const stores = await listUserStores(env, session.user);
+        return json({ stores });
+      }
+
+      if (pathname === "/api/stores" && request.method === "POST") {
+        const session = await authenticate(request, url, env);
+        if (!session) return json({ error: "Sessão expirada. Entre novamente." }, 401);
+        const body = await readJsonLimited(request);
+        const name = validateStoreName(body.name);
+        if (!name) return json({ error: "Informe o nome da loja ou empresa." }, 400);
+
+        const storeId = crypto.randomUUID();
+        const now = Date.now();
+        await env.DB.prepare(
+          "INSERT INTO stores (id, name, owner_id, created_at, updated_at, deleted) VALUES (?1, ?2, ?3, ?4, ?5, 0)"
+        )
+          .bind(storeId, name, session.user.id, now, now)
+          .run();
+        await env.DB.prepare(
+          `INSERT INTO store_members (store_id, user_id, email, role, added_at, added_by)
+           VALUES (?1, ?2, ?3, 'owner', ?4, ?2)`
+        )
+          .bind(storeId, session.user.id, session.user.email, now)
+          .run();
+
+        await env.ACCOUNT_ROOM.getByName(storeId).seedDefaults();
+        const stores = await listUserStores(env, session.user);
+        const store = stores.find((s) => s.id === storeId);
+        console.log(JSON.stringify({ event: "store_created", storeId, userId: session.user.id }));
+        return json({ store, stores }, 201);
+      }
+
+      // Dynamic /api/stores/:storeId/... routes
+      const storeMatch = pathname.match(/^\/api\/stores\/([^/]+)(?:\/(rename|delete|leave|members|share|invites))?(?:\/([^/]+))?(?:\/(role|remove))?$/);
+      if (storeMatch) {
+        const session = await authenticate(request, url, env);
+        if (!session) return json({ error: "Sessão expirada. Entre novamente." }, 401);
+        const storeId = decodeURIComponent(storeMatch[1]);
+        const sub = storeMatch[2] || "";
+        const targetId = storeMatch[3] ? decodeURIComponent(storeMatch[3]) : "";
+        const action = storeMatch[4] || "";
+
+        const access = await getStoreAccess(env, session.user.id, storeId);
+        if (!access) {
+          return json({ error: "Loja não encontrada ou você não tem acesso." }, 404);
+        }
+
+        if (sub === "rename" && request.method === "POST") {
+          if (access.role !== "owner") return json({ error: "Apenas o dono pode renomear a loja." }, 403);
+          const body = await readJsonLimited(request);
+          const name = validateStoreName(body.name);
+          if (!name) return json({ error: "Informe um nome válido." }, 400);
+          await env.DB.prepare("UPDATE stores SET name = ?2, updated_at = ?3 WHERE id = ?1")
+            .bind(storeId, name, Date.now())
+            .run();
+          ctx.waitUntil(env.ACCOUNT_ROOM.getByName(storeId).notify({ type: "store_meta", storeId, name }));
+          const stores = await listUserStores(env, session.user);
+          return json({ ok: true, name, stores });
+        }
+
+        if (sub === "delete" && request.method === "POST") {
+          if (access.role !== "owner") return json({ error: "Apenas o dono pode excluir a loja." }, 403);
+          const ownedCountRow = await env.DB.prepare(
+            `SELECT COUNT(*) as c FROM stores s
+             JOIN store_members m ON m.store_id = s.id
+             WHERE m.user_id = ?1 AND m.role = 'owner' AND s.deleted = 0`
+          )
+            .bind(session.user.id)
+            .first();
+          if ((Number(ownedCountRow?.c) || 0) <= 1) {
+            return json({ error: "Crie outra loja antes de excluir sua única loja." }, 400);
+          }
+          await env.DB.prepare("UPDATE stores SET deleted = 1, updated_at = ?2 WHERE id = ?1")
+            .bind(storeId, Date.now())
+            .run();
+          await env.DB.prepare("DELETE FROM store_invites WHERE store_id = ?1").bind(storeId).run();
+          ctx.waitUntil(env.ACCOUNT_ROOM.getByName(storeId).notify({ type: "store_deleted", storeId }));
+          const stores = await listUserStores(env, session.user);
+          return json({ ok: true, stores });
+        }
+
+        if (sub === "leave" && request.method === "POST") {
+          if (access.role === "owner") {
+            return json({ error: "O dono não pode sair da própria loja. Exclua-a se desejar." }, 400);
+          }
+          await env.DB.prepare("DELETE FROM store_members WHERE store_id = ?1 AND user_id = ?2")
+            .bind(storeId, session.user.id)
+            .run();
+          ctx.waitUntil(env.ACCOUNT_ROOM.getByName(storeId).notify({ type: "store_meta", storeId }));
+          const stores = await listUserStores(env, session.user);
+          return json({ ok: true, stores });
+        }
+
+        if (sub === "members" && !targetId && request.method === "GET") {
+          const data = await getStoreMembersAndInvites(env, storeId, access.role === "owner");
+          return json({ role: access.role, storeId, storeName: access.name, ...data });
+        }
+
+        if (sub === "share" && request.method === "POST") {
+          if (access.role !== "owner") {
+            return json({ error: "Apenas o dono pode compartilhar esta loja." }, 403);
+          }
+          const body = await readJsonLimited(request);
+          const email = validateEmail(body.email);
+          const role = body.role === "viewer" ? "viewer" : "editor";
+          if (!email) return json({ error: "Informe um e-mail válido." }, 400);
+          if (email === session.user.email.toLowerCase()) {
+            return json({ error: "Você já é o dono desta loja." }, 400);
+          }
+
+          const targetUser = await env.DB.prepare(
+            "SELECT id, email, name FROM users WHERE lower(email) = ?1"
+          )
+            .bind(email)
+            .first();
+          const now = Date.now();
+          let status = "invited";
+
+          if (targetUser) {
+            await env.DB.prepare(
+              `INSERT INTO store_members (store_id, user_id, email, role, added_at, added_by)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+               ON CONFLICT(store_id, user_id) DO UPDATE SET role = excluded.role`
+            )
+              .bind(storeId, targetUser.id, targetUser.email, role, now, session.user.id)
+              .run();
+            await env.DB.prepare("DELETE FROM store_invites WHERE store_id = ?1 AND lower(email) = ?2")
+              .bind(storeId, email)
+              .run();
+            status = "added";
+            ctx.waitUntil(
+              env.ACCOUNT_ROOM.getByName(storeId).notify({
+                type: "role_changed",
+                storeId,
+                userId: targetUser.id,
+                role,
+              })
+            );
+          } else {
+            const inviteId = crypto.randomUUID();
+            await env.DB.prepare(
+              `INSERT INTO store_invites (id, store_id, email, role, invited_by, created_at)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+               ON CONFLICT(store_id, email) DO UPDATE SET role = excluded.role, created_at = excluded.created_at`
+            )
+              .bind(inviteId, storeId, email, role, session.user.id, now)
+              .run();
+          }
+
+          const data = await getStoreMembersAndInvites(env, storeId, true);
+          const stores = await listUserStores(env, session.user);
+          return json({ ok: true, status, email, role, ...data, stores });
+        }
+
+        if (sub === "members" && targetId && action === "role" && request.method === "POST") {
+          if (access.role !== "owner") {
+            return json({ error: "Apenas o dono pode alterar permissões." }, 403);
+          }
+          if (targetId === access.ownerId) {
+            return json({ error: "Não é possível alterar a permissão do dono." }, 400);
+          }
+          const body = await readJsonLimited(request);
+          const role = body.role === "viewer" ? "viewer" : "editor";
+          await env.DB.prepare(
+            "UPDATE store_members SET role = ?3 WHERE store_id = ?1 AND user_id = ?2"
+          )
+            .bind(storeId, targetId, role)
+            .run();
+          ctx.waitUntil(
+            env.ACCOUNT_ROOM.getByName(storeId).notify({
+              type: "role_changed",
+              storeId,
+              userId: targetId,
+              role,
+            })
+          );
+          const data = await getStoreMembersAndInvites(env, storeId, true);
+          return json({ ok: true, ...data });
+        }
+
+        if (sub === "members" && targetId && action === "remove" && request.method === "POST") {
+          if (access.role !== "owner") {
+            return json({ error: "Apenas o dono pode remover membros." }, 403);
+          }
+          if (targetId === access.ownerId) {
+            return json({ error: "Não é possível remover o dono da loja." }, 400);
+          }
+          await env.DB.prepare(
+            "DELETE FROM store_members WHERE store_id = ?1 AND user_id = ?2"
+          )
+            .bind(storeId, targetId)
+            .run();
+          ctx.waitUntil(
+            env.ACCOUNT_ROOM.getByName(storeId).notify({
+              type: "member_removed",
+              storeId,
+              userId: targetId,
+            })
+          );
+          const data = await getStoreMembersAndInvites(env, storeId, true);
+          const stores = await listUserStores(env, session.user);
+          return json({ ok: true, ...data, stores });
+        }
+
+        if (sub === "invites" && targetId && action === "remove" && request.method === "POST") {
+          if (access.role !== "owner") {
+            return json({ error: "Apenas o dono pode cancelar convites." }, 403);
+          }
+          await env.DB.prepare("DELETE FROM store_invites WHERE id = ?1 AND store_id = ?2")
+            .bind(targetId, storeId)
+            .run();
+          const data = await getStoreMembersAndInvites(env, storeId, true);
+          const stores = await listUserStores(env, session.user);
+          return json({ ok: true, ...data, stores });
+        }
+      }
+
+      // --- SYNC (store-scoped, backward-compatible with v2.2.0 clients!) ---
       if (pathname === "/api/ws") {
         const session = await authenticate(request, url, env);
         if (!session) return new Response("Unauthorized", { status: 401 });
-        const stub = env.ACCOUNT_ROOM.getByName(session.user.id);
-        return stub.fetch(request);
+        await ensureDefaultStore(env, session.user);
+        const storeId = (url.searchParams.get("storeId") || "").trim() || session.user.id;
+        const access = await getStoreAccess(env, session.user.id, storeId);
+        if (!access) return new Response("Forbidden", { status: 403 });
+        return env.ACCOUNT_ROOM.getByName(storeId).fetch(request);
       }
 
       if (pathname === "/api/sync/state" && request.method === "GET") {
         const session = await authenticate(request, url, env);
         if (!session) return json({ error: "Sessão expirada. Entre novamente." }, 401);
-        const stub = env.ACCOUNT_ROOM.getByName(session.user.id);
-        const state = await stub.getState();
-        return json(state);
+        await ensureDefaultStore(env, session.user);
+        const storeId = (url.searchParams.get("storeId") || "").trim() || session.user.id;
+        const access = await getStoreAccess(env, session.user.id, storeId);
+        if (!access) return json({ error: "Você não tem acesso a esta loja." }, 403);
+        const state = await env.ACCOUNT_ROOM.getByName(storeId).getState();
+        return json({ ...state, storeId, role: access.role, storeName: access.name });
       }
 
       if (pathname === "/api/sync/op" && request.method === "POST") {
         const session = await authenticate(request, url, env);
         if (!session) return json({ error: "Sessão expirada. Entre novamente." }, 401);
+        await ensureDefaultStore(env, session.user);
         const body = await readJsonLimited(request);
-        const ops = Array.isArray(body.ops) ? body.ops : body.op ? [body] : [];
-        if (!ops.length) {
-          return json({ error: "Nenhuma operação recebida." }, 400);
+        const storeId = (body.storeId || "").toString().trim() || session.user.id;
+        const access = await getStoreAccess(env, session.user.id, storeId);
+        if (!access) return json({ error: "Você não tem acesso a esta loja." }, 403);
+
+        if (access.role === "viewer") {
+          return json({ error: "Você tem permissão apenas para visualizar esta loja." }, 403);
         }
-        const stub = env.ACCOUNT_ROOM.getByName(session.user.id);
-        const state = await stub.applyOps(ops, body.clientId || "");
-        return json(state);
+
+        const ops = Array.isArray(body.ops) ? body.ops : body.op ? [body] : [];
+        if (!ops.length) return json({ error: "Nenhuma operação recebida." }, 400);
+
+        if (access.role !== "owner" && ops.some((o) => o && OWNER_ONLY_OPS.has(o.op))) {
+          return json({ error: "Apenas o dono da loja pode zerar dados ou restaurar backup completo." }, 403);
+        }
+
+        const state = await env.ACCOUNT_ROOM.getByName(storeId).applyOps(ops, body.clientId || "", storeId);
+        return json({ ...state, storeId, role: access.role, storeName: access.name });
       }
 
       return json({ error: "Rota não encontrada." }, 404);

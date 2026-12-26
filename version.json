@@ -1,7 +1,7 @@
 {
-  "version": "2.2.0",
-  "build": 5,
+  "version": "2.3.0",
+  "build": 6,
   "releasedAt": "2026-12-26",
-  "notes": "Conta e Sincronização em Tempo Real! Agora você pode criar uma conta (e-mail e senha) e entrar nos dois telefones: tudo que cadastrar, editar, mover ou excluir em um aparece automaticamente no outro (com fila offline automática e WebSocket em tempo real).",
-  "apkUrl": "https://github.com/rfaael3/tvstock/releases/latest/download/TVStock-v2.2.0.apk"
+  "notes": "Lojas/Empresas e Compartilhamento! Crie quantas lojas ou empresas quiser, alterne entre elas em 1 toque e compartilhe qualquer loja com outra conta por e-mail escolhendo a permissão (Editor ou Leitor), sincronizando tudo em tempo real como uma planilha compartilhada.",
+  "apkUrl": "https://github.com/rfaael3/tvstock/releases/latest/download/TVStock-v2.3.0.apk"
 }

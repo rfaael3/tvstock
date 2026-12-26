@@ -610,6 +610,8 @@
     .modal-backdrop.open { display: flex; }
     #modal-confirm { z-index: 200; background: rgba(9, 13, 22, 0.74); }
     #modal-categories { z-index: 130; }
+    #modal-stores { z-index: 115; }
+    #modal-share { z-index: 125; }
 
     .modal {
       width: 100%;
@@ -825,6 +827,93 @@
     .sync-status-card.pending { border-color: var(--amber-border); background: var(--amber-soft); }
     .sync-status-card.error { border-color: var(--rose-border); background: var(--rose-soft); }
 
+    /* Store Switcher Bar & Sharing */
+    .store-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .store-switcher {
+      display: inline-flex; align-items: center; gap: 9px;
+      min-height: 42px; padding: 6px 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      font-size: 13.5px; font-weight: 700; color: var(--text);
+      max-width: 100%; min-width: 0; flex: 0 1 auto;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .store-switcher:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .store-icon-box {
+      width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent-text);
+      display: grid; place-items: center;
+    }
+    .store-switcher-name {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px;
+    }
+    .role-badge {
+      display: inline-flex; align-items: center;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+      padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .role-owner { background: var(--accent-soft); color: var(--accent-text); }
+    .role-editor { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .role-viewer { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .readonly-banner {
+      display: none; align-items: center; gap: 8px;
+      padding: 10px 14px; margin-bottom: 12px;
+      border-radius: var(--radius);
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber); font-size: 12.5px; font-weight: 600;
+    }
+    .readonly-banner.show { display: flex; }
+
+    .store-section-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-muted); margin-top: 4px;
+    }
+    .store-list, .member-list { display: flex; flex-direction: column; gap: 7px; }
+    .store-item {
+      padding: 11px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .store-item.active {
+      border-color: var(--accent); background: var(--accent-soft);
+    }
+    .store-item-main {
+      flex: 1; min-width: 0; text-align: left;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .store-item-title {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .store-item-sub { font-size: 11.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .store-item-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .member-item {
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .member-avatar {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent-text);
+      font-weight: 700; font-size: 13px; display: grid; place-items: center;
+    }
+    .member-role-select {
+      height: 32px; padding: 0 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; font-weight: 600; color: var(--text);
+    }
+    .share-feedback {
+      display: none; padding: 9px 12px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 500;
+    }
+    .share-feedback.show { display: block; }
+    .share-feedback.ok { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald); }
+    .share-feedback.err { background: var(--rose-soft); border: 1px solid var(--rose-border); color: var(--rose); }
+
     /* Toast */
     .toast-container {
       position: fixed; bottom: 22px; right: 22px; z-index: 300;
@@ -999,6 +1088,30 @@
   </header>
 
   <main class="container">
+    <!-- Active Store / Company Bar -->
+    <div class="store-bar">
+      <button type="button" class="store-switcher" id="btn-open-stores" title="Trocar ou criar loja/empresa">
+        <span class="store-icon-box" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </span>
+        <span class="store-switcher-name" id="active-store-name">Minha Loja</span>
+        <span class="role-badge role-owner" id="active-store-role" style="display:none">Dono</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--text-muted);flex-shrink:0"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-share-active" style="height:40px" title="Compartilhar esta loja com outra conta">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <span id="share-btn-label">Compartilhar</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="readonly-banner" id="readonly-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <span id="readonly-banner-text">Modo somente leitura — você pode pesquisar, filtrar e exportar.</span>
+    </div>
+
     <!-- KPIs -->
     <section class="kpi-grid" aria-label="Resumo das TVs">
       <button class="kpi-card" id="kpi-total" type="button" title="Mostrar todas as TVs">
@@ -1405,6 +1518,14 @@
 
         <div class="data-card">
           <div>
+            <div class="data-card-title">Lojas &amp; Compartilhamento</div>
+            <div class="data-card-sub">Crie empresas/lojas e compartilhe com outras contas.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-stores-from-data" type="button">Gerenciar</button>
+        </div>
+
+        <div class="data-card">
+          <div>
             <div class="data-card-title">Categorias</div>
             <div class="data-card-sub">Crie ou organize suas categorias de TVs.</div>
           </div>
@@ -1413,7 +1534,7 @@
 
         <div class="data-card">
           <div>
-            <div class="data-card-title">Atualizações <span class="version-pill" id="data-version-pill">v2.2.0</span></div>
+            <div class="data-card-title">Atualizações <span class="version-pill" id="data-version-pill">v2.3.0</span></div>
             <div class="data-card-sub">Pesquise se há nova versão disponível.</div>
           </div>
           <button class="btn btn-primary btn-sm has-update-dot" id="btn-updates-from-data" type="button">Verificar</button>
@@ -1467,7 +1588,7 @@
       <div class="modal-header">
         <div>
           <div class="modal-title" id="modal-updates-title">Atualizações do TVStock</div>
-          <div class="modal-sub">Versão instalada: <span class="mono" id="app-version-label">v2.2.0 (Build 5)</span></div>
+          <div class="modal-sub">Versão instalada: <span class="mono" id="app-version-label">v2.3.0 (Build 6)</span></div>
         </div>
         <button class="icon-action" data-close="modal-updates" type="button" aria-label="Fechar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -1612,6 +1733,89 @@
     </div>
   </div>
 
+  <!-- MODAL: Stores / Companies -->
+  <div class="modal-backdrop" id="modal-stores" role="dialog" aria-modal="true" aria-labelledby="modal-stores-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-stores-title">Lojas &amp; Empresas</div>
+          <div class="modal-sub">Organize seus aparelhos por loja e alterne em 1 toque.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:2px">
+          <button class="icon-action" id="btn-refresh-stores" type="button" title="Atualizar lista de lojas" aria-label="Atualizar lojas" style="display:none">
+            <svg id="icon-refresh-stores" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          </button>
+          <button class="icon-action" data-close="modal-stores" type="button" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-store" class="inline-row">
+          <input type="text" id="new-store-name" class="input" placeholder="Nova loja ou empresa (ex: Loja Centro)" maxlength="60" autocomplete="off" />
+          <button type="submit" class="btn btn-primary" style="height:40px">Criar</button>
+        </form>
+
+        <div class="store-section-label">Minhas lojas</div>
+        <div class="store-list" id="owned-stores-list"></div>
+
+        <div id="shared-stores-wrap" style="display:none;flex-direction:column;gap:8px">
+          <div class="store-section-label">Compartilhadas comigo</div>
+          <div class="store-list" id="shared-stores-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-stores">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Share Store -->
+  <div class="modal-backdrop" id="modal-share" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-share-title">Compartilhar loja</div>
+          <div class="modal-sub" id="modal-share-sub">Adicione outra conta com permissão de editar ou só visualizar.</div>
+        </div>
+        <button class="icon-action" data-close="modal-share" type="button" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="share-logged-out" style="display:none;text-align:center">
+        <p style="margin:6px 0;font-size:13.5px;color:var(--text-secondary)">Para compartilhar esta loja com outra conta e sincronizar ao vivo como uma planilha compartilhada, entre ou crie uma conta.</p>
+        <button type="button" class="btn btn-primary" id="btn-login-to-share" style="width:100%">Entrar / Criar conta</button>
+      </div>
+      <div class="modal-body" id="share-logged-in">
+        <form id="form-share" style="display:flex;flex-direction:column;gap:9px" novalidate>
+          <div class="field">
+            <label for="share-email">E-mail da outra conta</label>
+            <input type="email" id="share-email" class="input" placeholder="pessoa@email.com" autocomplete="off" required />
+          </div>
+          <div class="inline-row">
+            <select id="share-role" class="select" aria-label="Permissão">
+              <option value="editor">Editor (pode editar e adicionar TVs)</option>
+              <option value="viewer">Leitor (somente visualizar)</option>
+            </select>
+            <button type="submit" class="btn btn-primary" id="btn-share-submit" style="height:40px">Enviar</button>
+          </div>
+          <div class="share-feedback" id="share-feedback"></div>
+        </form>
+
+        <div class="store-section-label">Pessoas com acesso</div>
+        <div class="member-list" id="share-members-list"></div>
+
+        <div id="share-invites-wrap" style="display:none;flex-direction:column;gap:7px">
+          <div class="store-section-label">Convites pendentes</div>
+          <div class="member-list" id="share-invites-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-share">Concluir</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Rename Category / Input Prompt (no native browser prompt!) -->
   <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true">
     <div class="modal modal-sm">
@@ -1634,13 +1838,16 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2.2.0';
-      const APP_BUILD = 5;
+      const APP_VERSION = '2.3.0';
+      const APP_BUILD = 6;
       const DEFAULT_SYNC_API = 'https://tvstock-sync.rfaael3.workers.dev';
 
       const STORAGE_TVS = 'tvstock_tvs_v2';
       const STORAGE_CATS = 'tvstock_categories_v2';
       const STORAGE_HISTORY = 'tvstock_history_v2';
+      const STORAGE_STORES = 'tvstock_stores_v3';
+      const STORAGE_ACTIVE_STORE = 'tvstock_active_store_v3';
+      const STORE_DATA_PREFIX = 'tvstock_store_data_v3:';
       const STORAGE_THEME = 'tvstock_theme_v1';
       const STORAGE_VIEW = 'tvstock_view_v2';
       const STORAGE_UPDATE_SOURCE = 'tvstock_update_source_v1';
@@ -1650,6 +1857,7 @@
       const STORAGE_SYNC_REV = 'tvstock_sync_rev_v1';
       const STORAGE_CLIENT_ID = 'tvstock_client_id_v1';
       const DEFAULT_UPDATE_SOURCE = 'rfaael3/tvstock';
+      const DEFAULT_STORE_NAME = 'Minha Loja';
 
       const DEFAULT_CATEGORIES = [
         'Smart TV',
@@ -1676,6 +1884,9 @@
       let filters = { search: '', brand: '', category: '', col: '', hasOs: false, sort: 'updated' };
       let storageFailed = false;
       let auth = null; // { token, user: { id, email, name } }
+      let stores = []; // [{ id, name, role, ownerEmail, ownerName, memberCount, inviteCount, isShared }]
+      let activeStoreId = 'local-default';
+      let sharingStoreId = null;
       let syncQueue = [];
       let syncRev = 0;
       let clientId = '';
@@ -1753,48 +1964,364 @@
       }
 
       // Persistence & clean v1 -> v2 migration (removes old sample TVs & remotes completely!)
+      // --- Multi-Store Helpers & Persistence (v3 per-store buckets + automatic v2 migration) ---
+      function currentStore() {
+        return stores.find(s => s.id === activeStoreId) || stores[0] || {
+          id: activeStoreId || 'local-default',
+          name: DEFAULT_STORE_NAME,
+          role: 'owner',
+          memberCount: 1,
+          inviteCount: 0,
+          isShared: false
+        };
+      }
+      function currentRole() {
+        if (!auth) return 'owner';
+        return currentStore().role || 'owner';
+      }
+      function canEdit() { return currentRole() !== 'viewer'; }
+      function isOwner() { return currentRole() === 'owner'; }
+
+      function roleLabel(role) {
+        if (role === 'owner') return 'Dono';
+        if (role === 'editor') return 'Editor';
+        return 'Leitor';
+      }
+
+      function saveStoresMeta() {
+        lsSet(STORAGE_STORES, JSON.stringify(stores));
+        lsSet(STORAGE_ACTIVE_STORE, activeStoreId);
+      }
+
+      function storeBucketKey(storeId) {
+        return STORE_DATA_PREFIX + storeId;
+      }
+
+      function saveStoreBucket(storeId = activeStoreId) {
+        if (!storeId) return;
+        const payload = {
+          tvs,
+          categories,
+          history: history.slice(0, 200),
+          syncRev,
+          syncQueue: syncQueue.slice(0, 500)
+        };
+        lsSet(storeBucketKey(storeId), JSON.stringify(payload));
+        // Mirror active store to legacy v2 keys for safety
+        lsSet(STORAGE_TVS, JSON.stringify(tvs));
+        lsSet(STORAGE_CATS, JSON.stringify(categories));
+        lsSet(STORAGE_HISTORY, JSON.stringify(history.slice(0, 200)));
+      }
+
+      function loadStoreBucket(storeId) {
+        try {
+          const raw = lsGet(storeBucketKey(storeId));
+          if (raw) {
+            const p = JSON.parse(raw);
+            tvs = Array.isArray(p.tvs) ? p.tvs : [];
+            categories = (Array.isArray(p.categories) && p.categories.length) ? p.categories : clone(DEFAULT_CATEGORIES);
+            history = Array.isArray(p.history) ? p.history : [];
+            syncRev = Number(p.syncRev) || 0;
+            syncQueue = Array.isArray(p.syncQueue) ? p.syncQueue : [];
+            return true;
+          }
+        } catch {}
+        tvs = [];
+        categories = clone(DEFAULT_CATEGORIES);
+        history = [];
+        syncRev = 0;
+        syncQueue = [];
+        return false;
+      }
+
       function loadData() {
-        // Purge old v1 demo data keys so nothing lingers when updating from v1.0.0
         lsDel('tvstock_items_v1');
         lsDel('tvstock_history_v1');
 
         const savedView = lsGet(STORAGE_VIEW);
         viewMode = (savedView === 'cards' || savedView === 'table') ? savedView : 'table';
 
-        try {
-          const rawTvs = lsGet(STORAGE_TVS);
-          tvs = rawTvs ? JSON.parse(rawTvs) : [];
-          if (!Array.isArray(tvs)) tvs = [];
-        } catch { tvs = []; }
+        loadAuthState();
 
+        // Load stores list (or migrate cleanly from v2)
         try {
-          const rawCats = lsGet(STORAGE_CATS);
-          if (rawCats) {
-            const parsed = JSON.parse(rawCats);
-            categories = Array.isArray(parsed) && parsed.length ? parsed : clone(DEFAULT_CATEGORIES);
-          } else {
-            categories = clone(DEFAULT_CATEGORIES);
-          }
-        } catch { categories = clone(DEFAULT_CATEGORIES); }
+          const rawStores = lsGet(STORAGE_STORES);
+          stores = rawStores ? JSON.parse(rawStores) : [];
+          if (!Array.isArray(stores)) stores = [];
+        } catch { stores = []; }
 
-        // Ensure every category used by existing TVs exists in categories list
+        const savedActive = lsGet(STORAGE_ACTIVE_STORE);
+        if (!stores.length) {
+          const defaultId = auth ? auth.user.id : 'local-default';
+          stores = [{
+            id: defaultId,
+            name: DEFAULT_STORE_NAME,
+            role: 'owner',
+            ownerEmail: auth?.user?.email || '',
+            ownerName: auth?.user?.name || '',
+            memberCount: 1,
+            inviteCount: 0,
+            isShared: false
+          }];
+          activeStoreId = defaultId;
+          // Migrate legacy v2 data into this default store bucket!
+          try {
+            const rawTvs = lsGet(STORAGE_TVS);
+            tvs = rawTvs ? JSON.parse(rawTvs) : [];
+            if (!Array.isArray(tvs)) tvs = [];
+          } catch { tvs = []; }
+          try {
+            const rawCats = lsGet(STORAGE_CATS);
+            const parsed = rawCats ? JSON.parse(rawCats) : null;
+            categories = (Array.isArray(parsed) && parsed.length) ? parsed : clone(DEFAULT_CATEGORIES);
+          } catch { categories = clone(DEFAULT_CATEGORIES); }
+          try {
+            const rawH = lsGet(STORAGE_HISTORY);
+            history = rawH ? JSON.parse(rawH) : [];
+            if (!Array.isArray(history)) history = [];
+          } catch { history = []; }
+          saveStoresMeta();
+          saveStoreBucket(activeStoreId);
+        } else {
+          activeStoreId = stores.some(s => s.id === savedActive) ? savedActive : stores[0].id;
+          loadStoreBucket(activeStoreId);
+        }
+
         tvs.forEach(t => {
           if (t.category && !categories.some(c => norm(c) === norm(t.category))) {
             categories.push(t.category);
           }
         });
-
-        try {
-          const rawH = lsGet(STORAGE_HISTORY);
-          history = rawH ? JSON.parse(rawH) : [];
-          if (!Array.isArray(history)) history = [];
-        } catch { history = []; }
       }
 
       function saveData() {
-        lsSet(STORAGE_TVS, JSON.stringify(tvs));
-        lsSet(STORAGE_CATS, JSON.stringify(categories));
-        lsSet(STORAGE_HISTORY, JSON.stringify(history.slice(0, 200)));
+        saveStoreBucket(activeStoreId);
+        saveStoresMeta();
+      }
+
+      function applyStoreBarAndPermissionsUI() {
+        const st = currentStore();
+        const role = currentRole();
+        const editable = canEdit();
+        const owner = isOwner();
+
+        $('active-store-name').textContent = st.name || DEFAULT_STORE_NAME;
+        const roleEl = $('active-store-role');
+        if (auth && (role !== 'owner' || st.isShared)) {
+          roleEl.style.display = 'inline-flex';
+          roleEl.className = `role-badge role-${role}`;
+          roleEl.textContent = roleLabel(role);
+        } else {
+          roleEl.style.display = 'none';
+        }
+
+        const shareLabel = $('share-btn-label');
+        if (shareLabel) {
+          shareLabel.textContent = (auth && st.memberCount > 1) ? `Compartilhar (${st.memberCount})` : 'Compartilhar';
+        }
+
+        const banner = $('readonly-banner');
+        if (!editable) {
+          banner.classList.add('show');
+          $('readonly-banner-text').textContent = st.ownerEmail
+            ? `Modo somente leitura — compartilhada por ${st.ownerEmail}. Você pode pesquisar, filtrar e exportar.`
+            : 'Modo somente leitura — você pode pesquisar, filtrar e exportar.';
+        } else {
+          banner.classList.remove('show');
+        }
+
+        // Toggle write controls cleanly
+        const showIfEdit = ['btn-new-tv', 'bnav-add', 'empty-add-btn', 'btn-open-categories', 'btn-cats-shortcut', 'btn-cats-from-data', 'detail-edit', 'detail-dup', 'detail-delete'];
+        showIfEdit.forEach(id => {
+          const el = $(id);
+          if (el) el.style.display = editable ? '' : 'none';
+        });
+        const impCsvLbl = $('input-import-csv')?.closest('label');
+        if (impCsvLbl) impCsvLbl.style.display = editable ? '' : 'none';
+
+        const showIfOwner = ['btn-clear-history', 'btn-clear-all'];
+        showIfOwner.forEach(id => {
+          const el = $(id);
+          if (el) el.style.display = owner ? '' : 'none';
+        });
+        const impJsonLbl = $('input-import-json')?.closest('label');
+        if (impJsonLbl) impJsonLbl.style.display = owner ? '' : 'none';
+        const dangerCard = $('btn-clear-all')?.closest('.data-card');
+        if (dangerCard) dangerCard.style.display = owner ? '' : 'none';
+      }
+
+      async function switchStore(storeId, skipFlush = false) {
+        if (!storeId || storeId === activeStoreId) return;
+        if (!stores.some(s => s.id === storeId)) return;
+
+        // Flush any pending local edits before switching
+        if (!skipFlush && auth && canEdit() && syncQueue.length) {
+          await flushSyncQueue();
+        }
+        saveStoreBucket(activeStoreId);
+
+        activeStoreId = storeId;
+        activeDetailId = null;
+        resetFiltersUI();
+        saveStoresMeta();
+        loadStoreBucket(activeStoreId);
+        applyStoreBarAndPermissionsUI();
+        renderAll();
+
+        if (auth) {
+          stopSync();
+          startSync();
+        }
+        toast(`Loja ativa: ${currentStore().name}`);
+      }
+
+      async function refreshStoresFromServer(silent = true) {
+        if (!auth) return;
+        try {
+          const res = await apiFetch('/api/stores');
+          if (Array.isArray(res.stores) && res.stores.length) {
+            stores = res.stores;
+            if (!stores.some(s => s.id === activeStoreId)) {
+              activeStoreId = stores[0].id;
+              loadStoreBucket(activeStoreId);
+              stopSync();
+              startSync();
+            }
+            saveStoresMeta();
+            applyStoreBarAndPermissionsUI();
+            if ($('modal-stores').classList.contains('open')) renderStoresModal();
+          }
+        } catch (err) {
+          if (err.status === 401) handleSessionExpired();
+          else if (!silent) toast('Sem conexão para atualizar lojas.');
+        }
+      }
+
+      function renderStoresModal() {
+        $('btn-refresh-stores').style.display = auth ? 'grid' : 'none';
+        const owned = stores.filter(s => !auth || s.role === 'owner');
+        const shared = stores.filter(s => auth && s.role !== 'owner');
+
+        const makeItem = (s) => {
+          const isAct = s.id === activeStoreId;
+          const isOwn = !auth || s.role === 'owner';
+          const memInfo = auth
+            ? (isOwn
+                ? (s.memberCount > 1 ? `Compartilhada com ${s.memberCount - 1}` : (s.inviteCount > 0 ? `${s.inviteCount} convite(s) pendente(s)` : 'Só você'))
+                : `De ${s.ownerEmail || 'outra conta'}`)
+            : 'Salva neste aparelho';
+          return `
+            <div class="store-item${isAct ? ' active' : ''}">
+              <button type="button" class="store-item-main" data-select-store="${esc(s.id)}">
+                <div class="store-item-title">
+                  ${isAct ? '<span style="color:var(--accent)">●</span>' : ''}
+                  <span>${esc(s.name)}</span>
+                  <span class="role-badge role-${esc(auth ? s.role : 'owner')}">${esc(roleLabel(auth ? s.role : 'owner'))}</span>
+                </div>
+                <div class="store-item-sub">${esc(memInfo)}</div>
+              </button>
+              <div class="store-item-actions">
+                <button type="button" class="icon-action" data-share-store="${esc(s.id)}" title="Compartilhar / Pessoas" aria-label="Compartilhar">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </button>
+                ${isOwn ? `
+                <button type="button" class="icon-action" data-rename-store="${esc(s.id)}" title="Renomear loja" aria-label="Renomear">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button type="button" class="icon-action delete" data-del-store="${esc(s.id)}" title="Excluir loja" aria-label="Excluir">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+                ` : `
+                <button type="button" class="icon-action delete" data-leave-store="${esc(s.id)}" title="Sair desta loja" aria-label="Sair">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+                `}
+              </div>
+            </div>`;
+        };
+
+        $('owned-stores-list').innerHTML = owned.map(makeItem).join('');
+        $('shared-stores-wrap').style.display = shared.length ? 'flex' : 'none';
+        $('shared-stores-list').innerHTML = shared.map(makeItem).join('');
+      }
+
+      async function openShareModal(storeId = activeStoreId) {
+        sharingStoreId = storeId;
+        const st = stores.find(s => s.id === storeId) || currentStore();
+        $('modal-share-title').textContent = `Compartilhar "${st.name}"`;
+        $('share-feedback').className = 'share-feedback';
+
+        if (!auth) {
+          $('share-logged-out').style.display = 'flex';
+          $('share-logged-in').style.display = 'none';
+          $('modal-share-sub').textContent = 'Crie ou entre em uma conta para compartilhar.';
+          openModal('modal-share');
+          return;
+        }
+
+        $('share-logged-out').style.display = 'none';
+        $('share-logged-in').style.display = 'flex';
+        const isOwn = st.role === 'owner';
+        $('form-share').style.display = isOwn ? 'flex' : 'none';
+        $('modal-share-sub').textContent = isOwn
+          ? 'Escolha o e-mail e se a pessoa pode editar ou apenas visualizar.'
+          : 'Pessoas com acesso a esta loja compartilhada.';
+        $('share-members-list').innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);padding:6px">Carregando...</div>';
+        $('share-invites-wrap').style.display = 'none';
+        openModal('modal-share');
+
+        try {
+          const data = await apiFetch(`/api/stores/${encodeURIComponent(storeId)}/members`);
+          renderShareMembers(data, isOwn);
+        } catch (err) {
+          $('share-members-list').innerHTML = `<div style="font-size:12.5px;color:var(--rose);padding:6px">${esc(err.message)}</div>`;
+        }
+      }
+
+      function renderShareMembers(data, isOwn) {
+        const members = data.members || [];
+        const invites = data.invites || [];
+
+        $('share-members-list').innerHTML = members.map(m => {
+          const label = m.name || m.email.split('@')[0];
+          const init = (label[0] || 'U').toUpperCase();
+          const isMe = auth && m.userId === auth.user.id;
+          return `
+            <div class="member-item">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
+                <span class="member-avatar">${esc(init)}</span>
+                <div style="min-width:0">
+                  <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(label)}${isMe ? ' (você)' : ''}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.email)}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px">
+                ${m.role === 'owner'
+                  ? '<span class="role-badge role-owner">Dono</span>'
+                  : (isOwn
+                      ? `<select class="member-role-select" data-member-role="${esc(m.userId)}" aria-label="Permissão">
+                           <option value="editor"${m.role === 'editor' ? ' selected' : ''}>Editor</option>
+                           <option value="viewer"${m.role === 'viewer' ? ' selected' : ''}>Leitor</option>
+                         </select>
+                         <button type="button" class="icon-action delete" data-remove-member="${esc(m.userId)}" title="Remover acesso" aria-label="Remover" style="width:32px;height:32px">×</button>`
+                      : `<span class="role-badge role-${esc(m.role)}">${esc(roleLabel(m.role))}</span>`)}
+              </div>
+            </div>`;
+        }).join('');
+
+        if (isOwn && invites.length) {
+          $('share-invites-wrap').style.display = 'flex';
+          $('share-invites-list').innerHTML = invites.map(inv => `
+            <div class="member-item">
+              <div style="min-width:0;flex:1">
+                <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(inv.email)}</div>
+                <div style="font-size:11px;color:var(--text-muted)">Aguardando criar conta · ${esc(roleLabel(inv.role))}</div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-cancel-invite="${esc(inv.id)}" style="color:var(--rose)">Cancelar</button>
+            </div>`).join('');
+        } else {
+          $('share-invites-wrap').style.display = 'none';
+        }
       }
 
       function logHistory(type, title, detail, skipSync = false) {
@@ -1828,8 +2355,8 @@
       function saveAuthState() {
         if (auth) lsSet(STORAGE_AUTH, JSON.stringify(auth));
         else lsDel(STORAGE_AUTH);
-        lsSet(STORAGE_SYNC_QUEUE, JSON.stringify(syncQueue.slice(0, 500)));
-        lsSet(STORAGE_SYNC_REV, String(syncRev));
+        saveStoreBucket(activeStoreId);
+        saveStoresMeta();
       }
 
       function getDeviceLabel() {
@@ -1840,7 +2367,7 @@
       }
 
       function queueSync(op, flushNow = true) {
-        if (!auth) return;
+        if (!auth || !canEdit()) return;
         syncQueue.push(op);
         if (syncQueue.length > 500) syncQueue = syncQueue.slice(-500);
         saveAuthState();
@@ -1930,10 +2457,18 @@
         if (Array.isArray(state.history)) {
           history = state.history;
         }
+        if (state.role) {
+          const stObj = stores.find(s => s.id === activeStoreId);
+          if (stObj && stObj.role !== state.role) {
+            stObj.role = state.role;
+            saveStoresMeta();
+          }
+        }
         syncRev = Number(state.rev) || syncRev;
         lastSyncAt = Date.now();
         saveData();
         saveAuthState();
+        applyStoreBarAndPermissionsUI();
         renderAll();
         if ($('modal-categories').classList.contains('open')) renderCategoriesList();
         if (activeDetailId && $('modal-detail').classList.contains('open')) {
@@ -1954,7 +2489,7 @@
         try {
           const state = await apiFetch('/api/sync/op', {
             method: 'POST',
-            body: JSON.stringify({ clientId, ops: batch })
+            body: JSON.stringify({ storeId: activeStoreId, clientId, ops: batch })
           });
           syncQueue = syncQueue.slice(batch.length);
           applyServerState(state, false);
@@ -1962,6 +2497,12 @@
         } catch (err) {
           if (err.status === 401) {
             handleSessionExpired();
+          } else if (err.status === 403) {
+            // Permission downgraded or removed -> drop blocked edits & resync state!
+            syncQueue = [];
+            toast(err.message || 'Sem permissão para editar esta loja.');
+            await refreshStoresFromServer(true);
+            syncStatus = 'online';
           } else {
             syncStatus = 'pending';
           }
@@ -1984,8 +2525,8 @@
         syncInFlight = true;
         updateSyncUI('syncing');
         try {
-          const state = await apiFetch('/api/sync/state');
-          const changed = (Number(state.rev) || 0) !== syncRev || !lastSyncAt;
+          const state = await apiFetch(`/api/sync/state?storeId=${encodeURIComponent(activeStoreId)}`);
+          const changed = (Number(state.rev) || 0) !== syncRev || !lastSyncAt || (state.role && state.role !== currentRole());
           if (changed) {
             applyServerState(state, showToastMsg);
           } else {
@@ -1994,7 +2535,10 @@
           syncStatus = 'online';
         } catch (err) {
           if (err.status === 401) handleSessionExpired();
-          else syncStatus = 'error';
+          else if (err.status === 403) {
+            toast('Você não tem mais acesso a esta loja.');
+            await refreshStoresFromServer(true);
+          } else syncStatus = 'error';
         } finally {
           syncInFlight = false;
           updateSyncUI();
@@ -2007,6 +2551,16 @@
           const me = await apiFetch('/api/auth/me');
           auth.user = me.user;
           connectedDevices = Number(me.devices) || 1;
+          if (Array.isArray(me.stores) && me.stores.length) {
+            stores = me.stores;
+            if (!stores.some(s => s.id === activeStoreId)) {
+              activeStoreId = stores[0].id;
+              loadStoreBucket(activeStoreId);
+              renderAll();
+            }
+            saveStoresMeta();
+            applyStoreBarAndPermissionsUI();
+          }
           saveAuthState();
           updateSyncUI();
         } catch (err) {
@@ -2026,7 +2580,7 @@
 
       function connectSyncWS() {
         if (!auth || syncWs) return;
-        const wsUrl = DEFAULT_SYNC_API.replace(/^http/, 'ws') + '/api/ws?token=' + encodeURIComponent(auth.token);
+        const wsUrl = DEFAULT_SYNC_API.replace(/^http/, 'ws') + `/api/ws?token=${encodeURIComponent(auth.token)}&storeId=${encodeURIComponent(activeStoreId)}`;
         try {
           const ws = new WebSocket(wsUrl);
           syncWs = ws;
@@ -2048,6 +2602,19 @@
                 if ((Number(msg.rev) || 0) !== syncRev) pullSyncState(true);
               } else if ((msg.type === 'hello' || msg.type === 'pong') && (Number(msg.rev) || 0) > syncRev) {
                 pullSyncState(false);
+              } else if (msg.type === 'role_changed' && auth && msg.userId === auth.user.id) {
+                const stObj = stores.find(s => s.id === msg.storeId);
+                if (stObj) stObj.role = msg.role;
+                saveStoresMeta();
+                applyStoreBarAndPermissionsUI();
+                if (!canEdit()) closeModal('modal-tv');
+                renderAll();
+                toast(`Sua permissão agora é: ${roleLabel(msg.role)}`);
+              } else if (msg.type === 'member_removed' && auth && msg.userId === auth.user.id) {
+                toast('Seu acesso a esta loja foi removido.');
+                refreshStoresFromServer(true);
+              } else if (msg.type === 'store_meta' || msg.type === 'store_deleted') {
+                refreshStoresFromServer(true);
               }
             } catch {}
           };
@@ -2135,19 +2702,27 @@
             body: JSON.stringify({ email, password, name, deviceName })
           });
           auth = { token: res.token, user: res.user };
-          syncQueue = [];
-          syncRev = 0;
-          saveAuthState();
-
           const localTvs = clone(tvs);
           const localCats = clone(categories);
           const localHist = clone(history);
 
+          if (Array.isArray(res.stores) && res.stores.length) {
+            stores = res.stores;
+            activeStoreId = stores[0].id;
+          } else {
+            stores = [{ id: res.user.id, name: DEFAULT_STORE_NAME, role: 'owner', ownerEmail: res.user.email, ownerName: res.user.name || '', memberCount: 1, inviteCount: 0, isShared: false }];
+            activeStoreId = res.user.id;
+          }
+          syncQueue = [];
+          syncRev = 0;
+          saveStoresMeta();
+          saveAuthState();
+
           if (mode === 'register') {
-            // Upload existing local TVs & categories to the new account
             const state = await apiFetch('/api/sync/op', {
               method: 'POST',
               body: JSON.stringify({
+                storeId: activeStoreId,
                 clientId,
                 ops: [{ op: 'bulk_merge', tvs: localTvs, categories: localCats, history: localHist }]
               })
@@ -2155,12 +2730,12 @@
             applyServerState(state, false);
             toast('Conta criada e sincronizada!');
           } else {
-            const remote = await apiFetch('/api/sync/state');
+            const remote = await apiFetch(`/api/sync/state?storeId=${encodeURIComponent(activeStoreId)}`);
             if (localTvs.length === 0) {
               if (!remote.categories || !remote.categories.length) {
                 const state = await apiFetch('/api/sync/op', {
                   method: 'POST',
-                  body: JSON.stringify({ clientId, ops: [{ op: 'bulk_merge', categories: localCats }] })
+                  body: JSON.stringify({ storeId: activeStoreId, clientId, ops: [{ op: 'bulk_merge', categories: localCats }] })
                 });
                 applyServerState(state, false);
               } else {
@@ -2171,6 +2746,7 @@
               const state = await apiFetch('/api/sync/op', {
                 method: 'POST',
                 body: JSON.stringify({
+                  storeId: activeStoreId,
                   clientId,
                   ops: [{ op: 'bulk_merge', tvs: localTvs, categories: localCats, history: localHist }]
                 })
@@ -2180,7 +2756,7 @@
             } else {
               const merge = await confirmDialog(
                 'Mesclar TVs?',
-                `Este celular tem ${localTvs.length} TV(s) e sua conta tem ${remote.tvs.length} TV(s). Deseja juntar todas na conta? (Cancelar usa apenas as da conta.)`,
+                `Este celular tem ${localTvs.length} TV(s) e a loja "${currentStore().name}" tem ${remote.tvs.length} TV(s). Deseja juntar todas? (Cancelar usa apenas as da conta.)`,
                 'Mesclar todas',
                 false
               );
@@ -2188,6 +2764,7 @@
                 const state = await apiFetch('/api/sync/op', {
                   method: 'POST',
                   body: JSON.stringify({
+                    storeId: activeStoreId,
                     clientId,
                     ops: [{ op: 'bulk_merge', tvs: localTvs, categories: localCats, history: localHist }]
                   })
@@ -2202,6 +2779,7 @@
           }
 
           $('auth-password').value = '';
+          applyStoreBarAndPermissionsUI();
           startSync();
           updateSyncUI('online');
         } catch (err) {
@@ -2489,6 +3067,7 @@
         $('table-container').style.display = viewMode === 'table' ? 'block' : 'none';
         $('cards-container').style.display = viewMode === 'cards' ? 'grid' : 'none';
 
+        const editable = canEdit();
         $('table-body').innerHTML = list.map(t => {
           const posFull = formatPos(t.col, t.row);
           const posCompact = formatPosCompact(t.col, t.row);
@@ -2507,12 +3086,13 @@
               <td><span class="cat-pill">${esc(t.category || 'Outros')}</span></td>
               <td>
                 <div class="row-actions">
+                  ${editable ? `
                   <button class="icon-action" type="button" data-action="edit" data-id="${esc(t.id)}" title="Editar TV" aria-label="Editar">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                   </button>
                   <button class="icon-action delete" type="button" data-action="del" data-id="${esc(t.id)}" title="Excluir TV" aria-label="Excluir">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                  </button>
+                  </button>` : '<span style="font-size:11.5px;color:var(--text-muted)">Ver</span>'}
                 </div>
               </td>
             </tr>`;
@@ -2545,12 +3125,13 @@
               <div class="tv-card-foot">
                 <span style="font-size:11.5px;color:var(--text-muted)">${fmtDate(t.updatedAt)}</span>
                 <div class="row-actions">
+                  ${editable ? `
                   <button class="icon-action" type="button" data-action="edit" data-id="${esc(t.id)}" title="Editar" aria-label="Editar">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                   </button>
                   <button class="icon-action delete" type="button" data-action="del" data-id="${esc(t.id)}" title="Excluir" aria-label="Excluir">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                  </button>
+                  </button>` : '<span style="font-size:11.5px;color:var(--text-muted)">Toque para ver</span>'}
                 </div>
               </div>
             </article>`;
@@ -2589,7 +3170,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
                   <span class="tab-badge">${items.length} ${items.length === 1 ? 'TV' : 'TVs'}</span>
-                  ${!isUnassigned ? `<button class="btn btn-secondary btn-sm" type="button" data-add-in-col="${esc(colKey)}" style="height:28px;padding:0 8px">+</button>` : ''}
+                  ${(!isUnassigned && canEdit()) ? `<button class="btn btn-secondary btn-sm" type="button" data-add-in-col="${esc(colKey)}" style="height:28px;padding:0 8px">+</button>` : ''}
                 </div>
               </div>
               <div class="slot-list">
@@ -2726,6 +3307,7 @@
 
       // Open Add / Edit TV Modal
       function openTVModal(tv = null, preset = null) {
+        if (!canEdit()) { toast('Esta loja está em modo somente leitura.'); return; }
         populateOptions();
         $('form-tv').reset();
         $('warn-serial').classList.remove('show');
@@ -3313,6 +3895,216 @@
           toast('Tudo zerado com sucesso!');
         });
 
+        // Store & Sharing events
+        const openStores = () => {
+          renderStoresModal();
+          openModal('modal-stores');
+          if (auth) refreshStoresFromServer(true);
+        };
+        $('btn-open-stores').addEventListener('click', openStores);
+        $('btn-stores-from-data').addEventListener('click', () => { closeModal('modal-data'); openStores(); });
+        $('btn-share-active').addEventListener('click', () => openShareModal(activeStoreId));
+        $('btn-refresh-stores').addEventListener('click', async () => {
+          const ic = $('icon-refresh-stores');
+          ic.classList.add('spin');
+          await refreshStoresFromServer(false);
+          ic.classList.remove('spin');
+        });
+        $('btn-login-to-share').addEventListener('click', () => {
+          closeModal('modal-share');
+          openAccount();
+        });
+
+        $('form-add-store').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const inp = $('new-store-name');
+          const name = inp.value.trim();
+          if (!name) { inp.focus(); return; }
+          if (auth) {
+            try {
+              const res = await apiFetch('/api/stores', { method: 'POST', body: JSON.stringify({ name }) });
+              stores = res.stores || stores;
+              saveStoresMeta();
+              inp.value = '';
+              renderStoresModal();
+              if (res.store?.id) {
+                await switchStore(res.store.id);
+                closeModal('modal-stores');
+              }
+            } catch (err) { toast(err.message || 'Erro ao criar loja.'); }
+          } else {
+            const newId = 'local-' + uid();
+            stores.push({ id: newId, name, role: 'owner', ownerEmail: '', ownerName: '', memberCount: 1, inviteCount: 0, isShared: false });
+            inp.value = '';
+            saveStoresMeta();
+            await switchStore(newId);
+            closeModal('modal-stores');
+          }
+        });
+
+        const handleStoreListClick = async (e) => {
+          const sel = e.target.closest('[data-select-store]');
+          if (sel) {
+            const id = sel.dataset.selectStore;
+            closeModal('modal-stores');
+            await switchStore(id);
+            return;
+          }
+          const sh = e.target.closest('[data-share-store]');
+          if (sh) { openShareModal(sh.dataset.shareStore); return; }
+          const ren = e.target.closest('[data-rename-store]');
+          if (ren) {
+            const id = ren.dataset.renameStore;
+            const st = stores.find(x => x.id === id);
+            if (!st) return;
+            const next = await promptDialog('Renomear loja/empresa', `Novo nome para "${st.name}":`, st.name, 'Renomear');
+            if (!next || next === st.name) return;
+            if (auth) {
+              try {
+                const res = await apiFetch(`/api/stores/${encodeURIComponent(id)}/rename`, { method: 'POST', body: JSON.stringify({ name: next }) });
+                stores = res.stores || stores;
+              } catch (err) { toast(err.message); return; }
+            } else {
+              st.name = next;
+            }
+            saveStoresMeta();
+            applyStoreBarAndPermissionsUI();
+            renderStoresModal();
+            toast('Nome atualizado!');
+            return;
+          }
+          const del = e.target.closest('[data-del-store]');
+          if (del) {
+            const id = del.dataset.delStore;
+            const st = stores.find(x => x.id === id);
+            if (!st) return;
+            const ownedCount = stores.filter(x => !auth || x.role === 'owner').length;
+            if (ownedCount <= 1) { toast('Crie outra loja antes de excluir a única loja.'); return; }
+            const ok = await confirmDialog('Excluir loja?', `Deseja excluir "${st.name}" e todas as TVs dela?`, 'Excluir');
+            if (!ok) return;
+            if (auth) {
+              try {
+                const res = await apiFetch(`/api/stores/${encodeURIComponent(id)}/delete`, { method: 'POST', body: '{}' });
+                stores = res.stores || stores.filter(x => x.id !== id);
+              } catch (err) { toast(err.message); return; }
+            } else {
+              stores = stores.filter(x => x.id !== id);
+            }
+            lsDel(storeBucketKey(id));
+            if (activeStoreId === id) {
+              activeStoreId = stores[0].id;
+              loadStoreBucket(activeStoreId);
+              if (auth) { stopSync(); startSync(); }
+            }
+            saveStoresMeta();
+            applyStoreBarAndPermissionsUI();
+            renderStoresModal();
+            renderAll();
+            toast('Loja excluída.');
+            return;
+          }
+          const lv = e.target.closest('[data-leave-store]');
+          if (lv) {
+            const id = lv.dataset.leaveStore;
+            const st = stores.find(x => x.id === id);
+            if (!st) return;
+            const ok = await confirmDialog('Sair da loja?', `Remover "${st.name}" da sua conta? Os dados continuam com o dono.`, 'Sair');
+            if (!ok) return;
+            try {
+              const res = await apiFetch(`/api/stores/${encodeURIComponent(id)}/leave`, { method: 'POST', body: '{}' });
+              stores = res.stores || stores.filter(x => x.id !== id);
+            } catch (err) { toast(err.message); return; }
+            lsDel(storeBucketKey(id));
+            if (activeStoreId === id) {
+              activeStoreId = stores[0].id;
+              loadStoreBucket(activeStoreId);
+              stopSync(); startSync();
+            }
+            saveStoresMeta();
+            applyStoreBarAndPermissionsUI();
+            renderStoresModal();
+            renderAll();
+            toast('Você saiu da loja.');
+          }
+        };
+        $('owned-stores-list').addEventListener('click', handleStoreListClick);
+        $('shared-stores-list').addEventListener('click', handleStoreListClick);
+
+        // Share modal events
+        $('form-share').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = $('share-email').value.trim().toLowerCase();
+          const role = $('share-role').value;
+          const fb = $('share-feedback');
+          fb.className = 'share-feedback';
+          if (!email) { $('share-email').focus(); return; }
+          const btn = $('btn-share-submit');
+          btn.disabled = true;
+          try {
+            const res = await apiFetch(`/api/stores/${encodeURIComponent(sharingStoreId)}/share`, {
+              method: 'POST',
+              body: JSON.stringify({ email, role })
+            });
+            $('share-email').value = '';
+            fb.className = 'share-feedback show ok';
+            fb.textContent = res.status === 'added'
+              ? `${email} adicionado(a) como ${roleLabel(role)}! Já pode ver e sincronizar.`
+              : `Convite salvo para ${email} (${roleLabel(role)}). Assim que criar a conta, a loja aparecerá automaticamente!`;
+            if (Array.isArray(res.stores)) { stores = res.stores; saveStoresMeta(); applyStoreBarAndPermissionsUI(); }
+            renderShareMembers(res, true);
+            if ($('modal-stores').classList.contains('open')) renderStoresModal();
+          } catch (err) {
+            fb.className = 'share-feedback show err';
+            fb.textContent = err.message || 'Erro ao compartilhar.';
+          } finally { btn.disabled = false; }
+        });
+
+        $('share-members-list').addEventListener('change', async (e) => {
+          const sel = e.target.closest('[data-member-role]');
+          if (!sel) return;
+          const uidTarget = sel.dataset.memberRole;
+          const role = sel.value;
+          try {
+            const res = await apiFetch(`/api/stores/${encodeURIComponent(sharingStoreId)}/members/${encodeURIComponent(uidTarget)}/role`, {
+              method: 'POST',
+              body: JSON.stringify({ role })
+            });
+            renderShareMembers(res, true);
+            toast(`Permissão alterada para ${roleLabel(role)}!`);
+          } catch (err) { toast(err.message); }
+        });
+        $('share-members-list').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-remove-member]');
+          if (!btn) return;
+          const uidTarget = btn.dataset.removeMember;
+          const ok = await confirmDialog('Remover acesso?', 'Esta pessoa não poderá mais ver ou editar esta loja.', 'Remover');
+          if (!ok) return;
+          try {
+            const res = await apiFetch(`/api/stores/${encodeURIComponent(sharingStoreId)}/members/${encodeURIComponent(uidTarget)}/remove`, {
+              method: 'POST',
+              body: '{}'
+            });
+            if (Array.isArray(res.stores)) { stores = res.stores; saveStoresMeta(); applyStoreBarAndPermissionsUI(); }
+            renderShareMembers(res, true);
+            if ($('modal-stores').classList.contains('open')) renderStoresModal();
+            toast('Acesso removido.');
+          } catch (err) { toast(err.message); }
+        });
+        $('share-invites-list').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-cancel-invite]');
+          if (!btn) return;
+          try {
+            const res = await apiFetch(`/api/stores/${encodeURIComponent(sharingStoreId)}/invites/${encodeURIComponent(btn.dataset.cancelInvite)}/remove`, {
+              method: 'POST',
+              body: '{}'
+            });
+            if (Array.isArray(res.stores)) { stores = res.stores; saveStoresMeta(); applyStoreBarAndPermissionsUI(); }
+            renderShareMembers(res, true);
+            if ($('modal-stores').classList.contains('open')) renderStoresModal();
+            toast('Convite cancelado.');
+          } catch (err) { toast(err.message); }
+        });
+
         // Account & Sync events
         const openAccount = () => {
           if (!$('auth-device').value) $('auth-device').value = getDeviceLabel();
@@ -3355,9 +4147,23 @@
           stopSync();
           auth = null;
           syncQueue = [];
+          syncRev = 0;
           connectedDevices = 0;
+          // Return to a clean local bucket keeping only user's own local snapshot of active store
+          const localCopyTvs = clone(tvs);
+          const localCopyCats = clone(categories);
+          const localCopyHist = clone(history);
+          stores = [{ id: 'local-default', name: DEFAULT_STORE_NAME, role: 'owner', ownerEmail: '', ownerName: '', memberCount: 1, inviteCount: 0, isShared: false }];
+          activeStoreId = 'local-default';
+          tvs = localCopyTvs;
+          categories = localCopyCats;
+          history = localCopyHist;
+          saveStoresMeta();
+          saveStoreBucket(activeStoreId);
           saveAuthState();
+          applyStoreBarAndPermissionsUI();
           updateSyncUI('off');
+          renderAll();
           toast('Você saiu da conta.');
         });
 
@@ -3370,6 +4176,7 @@
         });
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden && auth) {
+            refreshStoresFromServer(true);
             if (syncQueue.length) flushSyncQueue();
             else pullSyncState(true);
             if (!syncWs || syncWs.readyState !== WebSocket.OPEN) connectSyncWS();
@@ -3404,9 +4211,9 @@
       // Init
       initTheme();
       loadData();
-      loadAuthState();
       bindEvents();
       initUpdatesUI();
+      applyStoreBarAndPermissionsUI();
       updateSyncUI();
       renderAll();
       if (auth) startSync();
