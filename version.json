@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0",
-  "build": 6,
-  "releasedAt": "2026-12-26",
-  "notes": "Lojas/Empresas e Compartilhamento! Crie quantas lojas ou empresas quiser, alterne entre elas em 1 toque e compartilhe qualquer loja com outra conta por e-mail escolhendo a permissão (Editor ou Leitor), sincronizando tudo em tempo real como uma planilha compartilhada.",
-  "apkUrl": "https://github.com/rfaael3/tvstock/releases/latest/download/TVStock-v2.3.0.apk"
+  "version": "2.4.0",
+  "build": 7,
+  "releasedAt": "2026-12-29",
+  "notes": "Redesign Bancada Industrial (inspirado em Braun/Dieter Rams): paleta pedra quente e grafite fosco com laranja técnico, tipografia DM Sans + IBM Plex Mono, bordas finas de 1px sem sombras nem gradientes, faixa compacta de totais, lista mobile limpa sem FAB flutuante e novo ícone do app.",
+  "apkUrl": "https://github.com/rfaael3/tvstock/releases/latest/download/TVStock-v2.4.0.apk"
 }
